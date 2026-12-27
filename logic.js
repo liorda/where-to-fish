@@ -37,7 +37,9 @@ const Fish = (() => {
     return {};
   }
   // River flow for a step: forecast, else a neighbour's forecast shape, else today's reading
-  function flowAt(s, D, i) {
+  const kept = new WeakMap();
+  function flowAt(s, D, i) { let m = kept.get(s); if (!m || m.fc !== D.fc) kept.set(s, m = { fc: D.fc, a: [] }); return i in m.a ? m.a[i] : m.a[i] = readFlow(s, D, i); }
+  function readFlow(s, D, i) {
     const f = s.lid && D.fc[s.lid], now = s.now && s.now.cfs;
     const held = q => { let j = i; while (j >= 0 && q[j] == null) j--; if (j >= 0) return { v: q[j], held: j < i }; j = i; while (j < q.length && q[j] == null) j++; return j < q.length ? { v: q[j], early: true } : null; };
     if (f) { const h = held(f.q); if (h) return { cfs: h.early && now != null ? now : h.v, src: h.held ? "held" : "forecast" }; }
@@ -54,15 +56,17 @@ const Fish = (() => {
   const recent = (s, date) => { const d = [...(s.pl || []).map(x => isoWeek(x)).filter(Boolean), ...(s.pl2 ? [s.pl2[0]] : [])].filter(x => x <= date).sort(); return d.length ? { on: d[d.length - 1], days: (Date.parse(date) - Date.parse(d[d.length - 1])) / 864e5 } : null; };
   const isoWeek = x => { let m = /(\d{4})-(\d\d)-(\d\d)/.exec(x); if (m) return m[0]; m = /(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(x); return m ? `${m[3].length === 2 ? "20" + m[3] : m[3]}-${m[1].padStart(2, 0)}-${m[2].padStart(2, 0)}` : null; };
 
+  // One step is an hour. Rain and tide movement are judged over the three hours around it, so thresholds mean the same at any step length
   function step(s, D, i, plant, nowH) {
     const w = s.wx; if (!w || w.wind[i] == null) return null;
-    const near = (a, j) => { while (j >= 0 && a[j] == null) j--; return j < 0 ? 0 : a[j]; };
-    const wind = Math.max(w.wind[i], near(w.gust, i) / 1.4), rain = near(w.rain, i), temp = near(w.temp, i), sky = near(w.sky, i);
-    let wet = 0; for (let j = Math.max(0, i - 16); j <= i; j++) wet += w.rain[j] || 0;
+    const S = D.step, side = (3 / S - 1) / 2, near = (a, j) => { while (j >= 0 && a[j] == null) j--; return j < 0 ? 0 : a[j]; };
+    const wind = Math.max(w.wind[i], near(w.gust, i) / 1.4), temp = near(w.temp, i), sky = near(w.sky, i);
+    let rain = 0; for (let j = Math.max(0, i - side); j <= i + side; j++) rain += w.rain[j] ?? (S === 3 ? near(w.rain, j) : 0);
+    let wet = 0; for (let j = Math.max(0, i - 48 / S); j <= i; j++) wet += w.rain[j] || 0;
     const windS = lerp(wind, [[6, 1], [10, .85], [15, .5], [22, .15], [30, 0]]), rainS = lerp(rain, [[0, 1], [.05, .75], [.25, .3], [.6, 0]]), clear = lerp(wet, [[.1, 1], [.6, .75], [1.5, .4], [3, .1]]),
       tempS = lerp(temp, [[30, .1], [40, .6], [48, 1], [75, 1], [90, .5], [100, .1]]);
     let f, cap = 100, x = { wind, rain, temp, wet };
-    const tide = () => { const t = D.tides[s.tide]; if (!t) return .5; const a = tideAt(t, i * D.step), b = tideAt(t, (i + 1) * D.step); x.move = b - a; return Math.min(1, Math.abs(b - a) / 2.6) * (b > a ? 1 : .85); };
+    const tide = () => { const t = D.tides[s.tide]; if (!t) return .5; const m = (i + .5) * S, a = tideAt(t, m - 1.5), b = tideAt(t, m + 1.5); x.move = b - a; return Math.min(1, Math.abs(b - a) / 2.6) * (b > a ? 1 : .85); };
     if (s.t === "surf") {
       const h = s.sea && s.sea.wave[i] != null ? s.sea.wave[i] * s.sh : null; x.surf = h;
       f = [["Waves", h == null ? .4 : lerp(h, [[0, .6], [1.5, 1], [3.5, 1], [5, .55], [7, .12], [8, 0]]), 45], ["Wind", windS, 25], ["Tide movement", tide(), 20], ["Rain and runoff", (rainS + clear) / 2, 10]];
@@ -76,7 +80,7 @@ const Fish = (() => {
     } else {
       const q = flowAt(s, D, i), [a, b, c, d] = s.flow || []; x.flow = q;
       const known = q && s.flow, fs = known ? lerp(q.cfs, [[a * .6, 0], [a, .35], [b, 1], [c, 1], [(c + d) / 2, .5], [d, .12], [d * 1.4, 0]]) : .45;
-      const p = known && flowAt(s, D, Math.max(0, i - 8)), was = known ? (i < 8 && s.now && s.now.ago ? s.now.ago : p.cfs) : null, ch = was ? q.cfs / was : 1;
+      const p = known && flowAt(s, D, Math.max(0, i - 24 / S)), was = known ? (i < 24 / S && s.now && s.now.ago ? s.now.ago : p.cfs) : null, ch = was ? q.cfs / was : 1;
       const hrs = known && s.clr ? sincePeak(s, D, i, nowH) : 999, mud = hrs >= 999 ? 1 : lerp(hrs / s.clr, [[0, 0], [.5, .35], [1, 1]]); if (mud < .9) x.mud = 1;
       f = [["River flow", fs, 50], ["Rising or falling", known ? lerp(ch, [[.7, 1], [1, .85], [1.25, .4], [1.7, .05]]) : .5, 15], ["Water clarity", Math.min(clear, mud), 15], ["Wind and rain", (windS + rainS) / 2, 12], ["Temperature", tempS, 8]];
       if (known && q.cfs > d) cap = 12; else if (mud < .3) cap = 25; else if (mud < .7) cap = 45; else if (known && q.cfs > (c + d) / 2) cap = 45; else if (known && q.cfs < a) cap = 40; if (!known) cap = 60;
@@ -96,13 +100,14 @@ const Fish = (() => {
   function day(s, D, d, nowH = -1) {
     const date = ymd(D.day0, d), L = legal(s, date, D.low), [up, down] = sun(date, s.lat, s.lon), per = 24 / D.step, plant = s.t === "lake" ? recent(s, date) : null;
     const al = (s.al || []).map(i => D.alerts[i]).filter(a => a.on.slice(0, 10) <= date && a.to > date + "T05:00" && (s.tide || !/Coastal|Surf|Beach|Rip/.test(a.e)));
-    const steps = []; for (let k = 0; k < per; k++) { const i = d * per + k, a = k * D.step, r = step(s, D, i, plant, nowH); if (r) steps.push({ i, a, ...r, light: a + D.step > up + .75 && a < down - .75, past: i * D.step + D.step <= nowH + .5 }); }
+    const steps = []; for (let k = 0; k < per; k++) { const i = d * per + k, a = k * D.step, r = step(s, D, i, plant, nowH); if (r) steps.push({ i, a, ...r, light: a + D.step > up + D.step / 4 && a < down - D.step / 4, past: i * D.step + D.step <= nowH + D.step / 6 }); }
     const out = { date, L, up, down, plant, al, steps, v: null };
     for (const st of steps) for (const a of al) { const t = `${date}T${String(st.a).padStart(2, 0)}:00`, e = `${date}T${String(st.a + D.step - 1).padStart(2, 0)}:59`; if (a.on <= e && a.to >= t) st.v = Math.min(st.v, alertCap(s, a.e)); }
     const use = steps.filter(x => x.light && !x.past); if (!use.length) { out.late = steps.length > 0; return out; }
-    const best = use.reduce((a, b) => b.v > a.v ? b : a), mean = use.reduce((t, x) => t + x.v, 0) / use.length;
-    out.best = best; let a = best.a, b = best.a + D.step; for (const x of use) { if (x.a === b && x.v >= best.v - 5) b += D.step; } for (const x of [...use].reverse()) if (x.a + D.step === a && x.v >= best.v - 5) a -= D.step;
-    out.win = [Math.max(a, up - .5, nowH - d * 24), Math.min(b, down + .5)]; out.raw = Math.round(.75 * best.v + .25 * mean); if (!L.closed) out.v = out.raw; return out;
+    // the best three hours in a row set the day's score, with a little weight on the rest of the day
+    const n = Math.min(3 / D.step, use.length), avg = k => use.slice(k, k + n).reduce((t, x) => t + x.v, 0) / n; let top = 0; for (let k = 1; k + n <= use.length; k++) if (avg(k) > avg(top)) top = k;
+    const peak = avg(top), mean = use.reduce((t, x) => t + x.v, 0) / use.length, best = out.best = use[top + (n - 1 >> 1)]; let a = use[top].a, b = use[top + n - 1].a + D.step; for (const x of use) { if (x.a === b && x.v >= peak - 5) b += D.step; } for (const x of [...use].reverse()) if (x.a + D.step === a && x.v >= peak - 5) a -= D.step;
+    out.win = [Math.max(a, up - .5, nowH - d * 24), Math.min(b, down + .5)]; out.raw = Math.round(.75 * peak + .25 * mean); if (!L.closed) out.v = out.raw; return out;
   }
   function why(s, r) {
     const b = r.best; if (r.L.closed) return r.L.why || ""; if (!b) return r.late ? "No daylight left today" : "No forecast"; const x = b.x, p = [];

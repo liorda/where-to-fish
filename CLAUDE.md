@@ -12,7 +12,7 @@ A static web app (no build step, no framework) for GitHub Pages at https://liord
 
 ## Files
 - `index.html`: markup, CSS, themes (`data-skin`), all drawing code, install button, GPS, panels.
-- `logic.js`: scoring and legal-season rules. Pure functions, also loads in Node.
+- `logic.js`: scoring and legal-season rules. Pure functions, also loads in Node. Every hour gets a score. Rain and tide movement are judged over the three hours around it. The day's score is 75% the best three daylight hours in a row and 25% the average of the rest. `D.step` is the hours per step (1 now); scoring still reads older saved data with 3.
 - `live.js`: collects forecasts in the browser. Every service it uses allows cross-site requests: api.weather.gov, marine-api.open-meteo.com, api.tidesandcurrents.noaa.gov, waterservices.usgs.gov, api.water.noaa.gov. In-range spots load first, then the rest. The last result is kept in Cache Storage (`fish-live`) for offline use.
 - `spots.json`: the catalog. `grid` is the Weather Service grid, `z` the alert zones, `tide` the NOAA station, `sh` the share of ocean swell that reaches the beach, `g` the USGS gauge, `lid` the river forecast point, `proxy` a neighbor whose forecast shape is borrowed, `flow` = [too low, good from, good to, too high] in cfs, `clr` hours to clear after high water, `season` and `until` the season rule, `low` the column in the state low-flow tables.
 - `places.json`: towns, ZIP to town index, state outlines, and `drive`: per town, flat pairs of [spot index in `ids`, minutes]. Minutes are OSRM times x 0.92, up to 190. A new spot must be added to `spots.json`, to `ids` and to every town's `drive` list.
@@ -30,7 +30,7 @@ A static web app (no build step, no framework) for GitHub Pages at https://liord
 - Wikimedia limits downloads. Honor its wait times, do not look for a way around them.
 
 ## Tested, and not tested
-- Tested in phone-size Chromium: live refresh (about 14 s), GPS, back button, offline, 0 page scroll. Live scores matched the original collector on 954 of 960 daily scores, the rest within 3 points.
+- Tested in phone-size Chromium: live refresh (about 14 s), GPS, back button, offline, 0 page scroll. Live scores matched the original collector on 954 of 960 daily scores, the rest within 3 points. After the move from 3-hour to hourly steps, 897 of 918 daily scores stayed within 5 points.
 - `scripts/state.py` reached both state pages from GitHub's servers on December 27, 2026. If they ever refuse it, the script keeps the last good copy.
 - Not tested: a real Android phone and the install button.
 

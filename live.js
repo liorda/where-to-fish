@@ -1,6 +1,6 @@
 // Collects the forecast straight from the public services, in the browser.
 const Live = (() => {
-  const DAYS = 8, STEP = 3, N = DAYS * 24 / STEP, TZ = "America/Los_Angeles";
+  const DAYS = 8, STEP = 1, N = DAYS * 24 / STEP, TZ = "America/Los_Angeles";
   const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
   const wall = t => { const p = Object.fromEntries(fmt.formatToParts(new Date(t)).map(x => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`; };
   const off = new Map(), offset = t => { const k = Math.floor(t / 36e5); if (!off.has(k)) off.set(k, Date.parse(wall(k * 36e5) + "Z") - k * 36e5); return off.get(k); };
@@ -29,13 +29,13 @@ const Live = (() => {
     let g = await get("https://api.weather.gov/gridpoints/" + s.grid);
     if (!g) { const p = await get(`https://api.weather.gov/points/${s.lat},${s.lon}`, 2); g = p && await get(p.properties.forecastGridData, 2); }
     if (!g) return null; const p = g.properties, q = (k, h, c) => series(p, k, h, c, zero);
-    const w = { upd: p.updateTime, wind: q("windSpeed", "mean", v => rnd(v * .621371)), gust: q("windGust", "max", v => rnd(v * .621371)), dir: q("windDirection", "max", v => Math.trunc(Math.floor(v / 22.5) * 22.5)), temp: q("temperature", "mean", v => rnd(v * 9 / 5 + 32)), pop: q("probabilityOfPrecipitation", "max", v => rnd(v)), rain: q("quantitativePrecipitation", "sum", v => rnd(v / 25.4, 2)), sky: q("skyCover", "mean", v => rnd(v)) };
+    const w = { upd: p.updateTime, wind: q("windSpeed", "mean", v => rnd(v * .621371)), gust: q("windGust", "max", v => rnd(v * .621371)), dir: q("windDirection", "max", v => Math.trunc(Math.floor(v / 22.5) * 22.5)), temp: q("temperature", "mean", v => rnd(v * 9 / 5 + 32)), pop: q("probabilityOfPrecipitation", "max", v => rnd(v)), rain: q("quantitativePrecipitation", "sum", v => rnd(v / 25.4, 3)), sky: q("skyCover", "mean", v => rnd(v)) };
     return w.wind.some(v => v != null) ? w : null;
   }
   async function marine(list, day0, nowH) {
     const u = "https://marine-api.open-meteo.com/v1/marine?" + new URLSearchParams({ latitude: list.map(s => s.lat).join(), longitude: list.map(s => (s.lon - .03).toFixed(3)).join(), hourly: "wave_height,wave_period,sea_surface_temperature", forecast_days: DAYS, timezone: TZ, length_unit: "imperial", temperature_unit: "fahrenheit", cell_selection: "sea" });
     let d = await get(u); if (!d) return {}; if (!Array.isArray(d)) d = [d]; const out = {};
-    d.forEach((x, k) => { const h = x.hourly; if (!h || h.time[0].slice(0, 10) !== day0) return; const pick = (n, r) => Array.from({ length: N }, (_, i) => { const a = h[n].slice(i * STEP, (i + 1) * STEP).filter(v => v != null); return a.length ? rnd(a.reduce((p, q) => p + q, 0) / a.length, r) : null; }); out[list[k].id] = { wave: pick("wave_height", 1), per: pick("wave_period", 0), sst: pick("sea_surface_temperature", 0)[Math.min(7, Math.floor(nowH / STEP))] }; });
+    d.forEach((x, k) => { const h = x.hourly; if (!h || h.time[0].slice(0, 10) !== day0) return; const pick = (n, r) => Array.from({ length: N }, (_, i) => { const a = h[n].slice(i * STEP, (i + 1) * STEP).filter(v => v != null); return a.length ? rnd(a.reduce((p, q) => p + q, 0) / a.length, r) : null; }); out[list[k].id] = { wave: pick("wave_height", 1), per: pick("wave_period", 0), sst: pick("sea_surface_temperature", 0)[Math.min(24 / STEP - 1, Math.floor(nowH / STEP))] }; });
     return out;
   }
   async function tide(st, day0) {
@@ -56,18 +56,21 @@ const Live = (() => {
   async function river(lid, zero) {
     const d = await get(`https://api.water.noaa.gov/nwps/v1/gauges/${lid}/stageflow/forecast`); if (!d || !d.data || !d.data.length) return null;
     const k = d.secondaryUnits === "kcfs" ? 1000 : 1, a = Array.from({ length: N }, () => []); for (const x of d.data) if (x.secondary >= 0) { const i = Math.floor(hours(Date.parse(x.validTime), zero) / STEP); if (i >= 0 && i < N) a[i].push(x.secondary * k); }
-    return a.some(x => x.length) ? { iss: d.issuedTime, q: a.map(x => x.length ? rnd(x.reduce((p, q) => p + q, 0) / x.length) : null) } : null;
+    if (!a.some(x => x.length)) return null; const q = a.map(x => x.length ? rnd(x.reduce((p, q) => p + q, 0) / x.length) : null);
+    // forecasts come every few hours: draw a straight line between them
+    for (let i = 0, l = -1; i < N; i++) if (q[i] != null) { if (l >= 0) for (let j = l + 1; j < i; j++) q[j] = rnd(q[l] + (q[i] - q[l]) * (j - l) / (i - l)); l = i; }
+    return { iss: d.issuedTime, q };
   }
   // Slide an older forecast so its first step is today's midnight
   const slide = (a, n) => a ? a.slice(n).concat(Array(Math.min(n, a.length)).fill(null)) : a;
   function shift(D, day0) {
-    const d = Math.round((Date.parse(day0) - Date.parse(D.day0)) / 864e5); if (!d) return D; if (d < 0 || d >= DAYS) return null; const n = d * 24 / STEP, S = o => { const r = {}; for (const k in o) r[k] = Array.isArray(o[k]) ? slide(o[k], n) : o[k]; return r; };
+    const d = Math.round((Date.parse(day0) - Date.parse(D.day0)) / 864e5); if (!d) return D; if (d < 0 || d >= DAYS) return null; const n = d * 24 / D.step, S = o => { const r = {}; for (const k in o) r[k] = Array.isArray(o[k]) ? slide(o[k], n) : o[k]; return r; };
     return { ...D, day0, tides: Object.fromEntries(Object.entries(D.tides).map(([k, t]) => [k, t && t.map(p => [rnd(p[0] - d * 24, 2), p[1], p[2]])])), fc: Object.fromEntries(Object.entries(D.fc).map(([k, f]) => [k, { ...f, q: slide(f.q, n) }])), spots: D.spots.map(s => ({ ...s, wx: s.wx && S(s.wx), sea: s.sea && S(s.sea) })) };
   }
   const today = () => wall(Date.now()).slice(0, 10);
   /* first: ids to collect first. show(data, finished): called when those are ready, and again at the end. */
   async function collect(SPOTS, old, first, show, tick) {
-    const now = Date.now(), made = wall(now), day0 = made.slice(0, 10), zero = Date.parse(day0 + "T00:00Z"), nowH = hours(now, zero); old = old && shift(old, day0);
+    const now = Date.now(), made = wall(now), day0 = made.slice(0, 10), zero = Date.parse(day0 + "T00:00Z"), nowH = hours(now, zero); old = old && old.step === STEP ? shift(old, day0) : null;
     const before = new Map((old ? old.spots : []).map(s => [s.id, s])), D = { made, day0, step: STEP, tides: {}, fc: {}, low: {}, alerts: [], fresh: {} }, fails = [], uniq = k => [...new Set(SPOTS.map(s => s[k]).filter(Boolean))], wx = new Map(), T = uniq("tide"), F = uniq("lid"), want = new Set(first), A = SPOTS.filter(s => want.has(s.id)), B = SPOTS.filter(s => !want.has(s.id)); let done = 0; const total = A.length + T.length + F.length + 4, step = () => tick && tick(Math.min(1, ++done / total));
     let sea = {}, g = null, state = null, al = null;
     const grab = s => weather(s, zero).then(w => { if (w) wx.set(s.id, w); });
