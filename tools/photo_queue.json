@@ -8,14 +8,6 @@
   "page": "https://commons.wikimedia.org/wiki/File:O%27NielDam01.jpg"
  },
  {
-  "id": "carmel",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/CarmelRiverVentanaWildernessNearSulphurSprings.jpg/960px-CarmelRiverVentanaWildernessNearSulphurSprings.jpg",
-  "caption": "Upper Carmel River, Ventana Wilderness",
-  "by": "David.c.stone",
-  "license": "CC BY 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:CarmelRiverVentanaWildernessNearSulphurSprings.jpg"
- },
- {
   "id": "stanislaus",
   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Knight%27s_Ferry_covered_bridge%2C_Stanislaus_River%2C_California.jpg/960px-Knight%27s_Ferry_covered_bridge%2C_Stanislaus_River%2C_California.jpg",
   "caption": "Knight's Ferry covered bridge, Stanislaus River, California",
@@ -32,14 +24,6 @@
   "page": "https://commons.wikimedia.org/wiki/File:The_estuary_of_the_Russian_River.jpg"
  },
  {
-  "id": "mokelumne",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Lodi_Lake.jpg/960px-Lodi_Lake.jpg",
-  "caption": "Lodi Lake",
-  "by": "Dicklyon",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Lodi_Lake.jpg"
- },
- {
   "id": "american",
   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Lower_American_River-William_Pond_Park.jpg/960px-Lower_American_River-William_Pond_Park.jpg",
   "caption": "Lower American River-William Pond Park",
@@ -48,28 +32,12 @@
   "page": "https://commons.wikimedia.org/wiki/File:Lower_American_River-William_Pond_Park.jpg"
  },
  {
-  "id": "rancho-seco",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Rancho_Seco_Nuclear_Generating_Station_-_2025_aerial.jpg/960px-Rancho_Seco_Nuclear_Generating_Station_-_2025_aerial.jpg",
-  "caption": "Rancho Seco Nuclear Generating Station - 2025 aerial",
-  "by": "Tedder",
-  "license": "CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Rancho_Seco_Nuclear_Generating_Station_-_2025_aerial.jpg"
- },
- {
   "id": "camanche",
   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Camanche_Reservoir_From_A320.jpg/960px-Camanche_Reservoir_From_A320.jpg",
   "caption": "Camanche Reservoir from the air",
   "by": "TheAustinMan",
   "license": "CC BY 3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Camanche_Reservoir_From_A320.jpg"
- },
- {
-  "id": "tuolumne",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/117.TuolumneRiver.JPG/960px-117.TuolumneRiver.JPG",
-  "caption": "Tuolumne River",
-  "by": "Gowittylb",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:117.TuolumneRiver.JPG"
  },
  {
   "id": "new-hogan",
