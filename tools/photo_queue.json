@@ -1,146 +1,146 @@
 [
  {
-  "id": "lopez",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Lopez_Lake_1.jpg/960px-Lopez_Lake_1.jpg",
-  "caption": "Lopez Lake",
-  "by": "Kjkolb",
-  "license": "CC BY 2.5",
-  "page": "https://commons.wikimedia.org/wiki/File:Lopez_Lake_1.jpg"
+  "id": "centerville",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Centerville_Beach_CA_from_cliff.jpg/960px-Centerville_Beach_CA_from_cliff.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Centerville Beach from the cliff",
+  "by": "Ellin Beltz",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Centerville_Beach_CA_from_cliff.jpg"
  },
  {
-  "id": "cachuma",
-  "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Aerial-LakeCachumaEastEnd.jpg",
-  "caption": "Lake Cachuma from the air",
-  "by": "John Wiley User:Jw4nvc - Santa Barbara, California",
-  "license": "CC BY 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Aerial-LakeCachumaEastEnd.jpg"
+  "id": "manchester",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Manchester_Beach%2C_Mendocino_%283089409232%29.jpg/960px-Manchester_Beach%2C_Mendocino_%283089409232%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Manchester Beach, Mendocino",
+  "by": "Sharon Mollerus",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Manchester_Beach,_Mendocino_(3089409232).jpg"
  },
  {
-  "id": "castaic",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Castaic_Lake_at_Sunset.jpg/960px-Castaic_Lake_at_Sunset.jpg",
-  "caption": "Castaic Lake at Sunset",
-  "by": "Jeff Turner",
+  "id": "silver-strand",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Drone-photography-silver-strand-state-beach-san-diego.jpg/960px-Drone-photography-silver-strand-state-beach-san-diego.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Silver Strand State Beach from the air",
+  "by": "Redideo",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Drone-photography-silver-strand-state-beach-san-diego.jpg"
+ },
+ {
+  "id": "sunset-beach",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Sunset_State_Beach_%2819874705845%29.jpg/960px-Sunset_State_Beach_%2819874705845%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Sunset State Beach",
+  "by": "Davide D'Amico from London, United Kingdom",
+  "license": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sunset_State_Beach_(19874705845).jpg"
+ },
+ {
+  "id": "lewiston",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Lewiston_Lake.jpg/960px-Lewiston_Lake.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Lewiston Lake",
+  "by": "Region 5 Photography",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lewiston_Lake.jpg"
+ },
+ {
+  "id": "pleasant-valley",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Pleasant_valley_dam_reservoir_-_panoramio.jpg/960px-Pleasant_valley_dam_reservoir_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Pleasant Valley Reservoir",
+  "by": "nick thornton",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Pleasant_valley_dam_reservoir_-_panoramio.jpg"
+ },
+ {
+  "id": "casitas",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Aerial_photograph_of_Lake_Casitas_%28July_2022%29.jpg/960px-Aerial_photograph_of_Lake_Casitas_%28July_2022%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Lake Casitas from the air, July 2022",
+  "by": "Benoît Prieur",
   "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Castaic_Lake_at_Sunset.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Aerial_photograph_of_Lake_Casitas_(July_2022).jpg"
  },
  {
-  "id": "pyramid",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Pyramid_Lake_December_2014.jpg/960px-Pyramid_Lake_December_2014.jpg",
-  "caption": "Pyramid Lake December 2014",
-  "by": "tinyfroglet",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Pyramid_Lake_December_2014.jpg"
+  "id": "dixon",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Dixon_lake_January_2020.jpg/960px-Dixon_lake_January_2020.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Dixon Lake, January 2020",
+  "by": "Alan Islas",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Dixon_lake_January_2020.jpg"
  },
  {
-  "id": "silverwood",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Silverwood_Lake%2C_San_Bernardino_Mountains_4-11-15a_%2816917252147%29.jpg/960px-Silverwood_Lake%2C_San_Bernardino_Mountains_4-11-15a_%2816917252147%29.jpg",
-  "caption": "Silverwood Lake, San Bernardino Mountains 4-11-15a",
-  "by": "inkknife_2000 (7.5 million views +)",
-  "license": "CC BY-SA 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Silverwood_Lake,_San_Bernardino_Mountains_4-11-15a_(16917252147).jpg"
- },
- {
-  "id": "big-bear",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Big_Bear_Lake1.jpg/960px-Big_Bear_Lake1.jpg",
-  "caption": "Big Bear Lake",
-  "by": "H.G. Judd",
+  "id": "klamath",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Klamath_at_Terwer.JPG/960px-Klamath_at_Terwer.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Klamath River at Terwer",
+  "by": "Daniel Wade",
   "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Big_Bear_Lake1.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Klamath_at_Terwer.JPG"
  },
  {
-  "id": "perris",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/16_Rock_Mountains_To_The_East_Of_Lake.jpg/960px-16_Rock_Mountains_To_The_East_Of_Lake.jpg",
-  "caption": "16 Rock Mountains To The East Of Lake",
-  "by": "Summit Hopper",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:16_Rock_Mountains_To_The_East_Of_Lake.jpg"
+  "id": "russian-upper",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Healdsburg_Memorial_Bridge_from_the_west_bank_%281%29%2C_July_2022.JPG/960px-Healdsburg_Memorial_Bridge_from_the_west_bank_%281%29%2C_July_2022.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Healdsburg Memorial Bridge, Russian River",
+  "by": "Pi.1415926535",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Healdsburg_Memorial_Bridge_from_the_west_bank_(1),_July_2022.JPG"
  },
  {
-  "id": "diamond-valley",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/DVLlake.JPG/960px-DVLlake.JPG",
-  "caption": "Diamond Valley Lake",
-  "by": "Lvi56",
+  "id": "sac-discovery",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Discovery_Park_along_the_Sacramento_River_.jpg/960px-Discovery_Park_along_the_Sacramento_River_.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Sacramento River at Discovery Park",
+  "by": "Desirey12",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Discovery_Park_along_the_Sacramento_River_.jpg"
+ },
+ {
+  "id": "owens",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Owens_river_-_panoramio.jpg/960px-Owens_river_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Owens River",
+  "by": "nick thornton",
   "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:DVLlake.JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:Owens_river_-_panoramio.jpg"
  },
  {
-  "id": "smith",
-  "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/MouthSmithRiver.jpg",
-  "caption": "Mouth of the Smith River",
-  "by": "BigT67",
+  "id": "rancho-seco",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/RanchoSecoLake_FromShore.jpg/960px-RanchoSecoLake_FromShore.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Rancho Seco Lake from the shore",
+  "by": "Gabe Guss",
   "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:MouthSmithRiver.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:RanchoSecoLake_FromShore.jpg"
  },
  {
-  "id": "eel",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/EelRiverHumboldt.jpg/960px-EelRiverHumboldt.jpg",
-  "caption": "Eel River, Humboldt County",
-  "by": "Jan Kronsell",
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:EelRiverHumboldt.jpg"
- },
- {
-  "id": "sf-eel",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/South_Fork_Eel_River_%2817307333828%29.jpg/960px-South_Fork_Eel_River_%2817307333828%29.jpg",
-  "caption": "South Fork Eel River",
-  "by": "Akos Kokai",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:South_Fork_Eel_River_(17307333828).jpg"
- },
- {
-  "id": "navarro",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Navarro_River.jpg/960px-Navarro_River.jpg",
-  "caption": "Navarro River",
-  "by": "Clinton Steeds from Los Angeles, USA",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Navarro_River.jpg"
- },
- {
-  "id": "feather",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Feather_River_upstream_from_Bear_River_May_1962_%2826252160824%29.jpg/960px-Feather_River_upstream_from_Bear_River_May_1962_%2826252160824%29.jpg",
-  "caption": "Feather River upstream from Bear River May 1962",
-  "by": "California Department of Fish and Wildlife from Sacramento, CA, USA",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Feather_River_upstream_from_Bear_River_May_1962_(26252160824).jpg"
- },
- {
-  "id": "lower-sac",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Sacramento_River.JPG/960px-Sacramento_River.JPG",
-  "caption": "Sacramento River",
-  "by": "Amadscientist",
-  "license": "CC BY 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Sacramento_River.JPG"
- },
- {
-  "id": "trinity",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Trinity_River_Highway_299.jpg/960px-Trinity_River_Highway_299.jpg",
-  "caption": "Trinity River Highway 299",
-  "by": "Ken Lund",
-  "license": "CC BY-SA 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Trinity_River_Highway_299.jpg"
- },
- {
-  "id": "truckee",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Truckee_river.JPG/960px-Truckee_river.JPG",
-  "caption": "Truckee river",
-  "by": "Bruce C. Cooper (DigitalImageServices.com) aka Centpacrr",
-  "license": "CC BY 2.5",
-  "page": "https://commons.wikimedia.org/wiki/File:Truckee_river.JPG"
- },
- {
-  "id": "kings",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/ABOUT_TEN_MILES_BELOW_PINE_FLAT_DAM_-_NARA_-_542653.jpg/960px-ABOUT_TEN_MILES_BELOW_PINE_FLAT_DAM_-_NARA_-_542653.jpg",
-  "caption": "ABOUT TEN MILES BELOW PINE FLAT DAM - NARA - 542653",
-  "by": "Gene Daniels",
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:ABOUT_TEN_MILES_BELOW_PINE_FLAT_DAM_-_NARA_-_542653.jpg"
- },
- {
-  "id": "kern",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/20050330kernriver09pano.jpg/960px-20050330kernriver09pano.jpg",
-  "caption": "Kern River",
-  "by": "Roger Howard",
+  "id": "isabella",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/01-2007-LakeIsabella-fromEast.jpg/960px-01-2007-LakeIsabella-fromEast.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Lake Isabella from the east",
+  "by": "Bobak Ha'Eri",
   "license": "CC BY-SA 2.5",
-  "page": "https://commons.wikimedia.org/wiki/File:20050330kernriver09pano.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:01-2007-LakeIsabella-fromEast.jpg"
+ },
+ {
+  "id": "moss-landing",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Moss_Landing_State_Beach%2C_CA_%2824323221477%29.jpg/960px-Moss_Landing_State_Beach%2C_CA_%2824323221477%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Marbled godwits and willets, Moss Landing State Beach",
+  "by": "Melissa McMasters from Memphis, TN, United States",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Moss_Landing_State_Beach,_CA_(24323221477).jpg"
+ },
+ {
+  "id": "carmel",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Carmel_River_Lagoon_and_Wetland_Natural_Preserve_1.jpg/960px-Carmel_River_Lagoon_and_Wetland_Natural_Preserve_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Carmel River lagoon at dawn",
+  "by": "Kirt Germond",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Carmel_River_Lagoon_and_Wetland_Natural_Preserve_1.jpg"
+ },
+ {
+  "id": "eastman",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Hensley_Lake_and_Eastman_Lake_and_Madera_Lake.jpg/960px-Hensley_Lake_and_Eastman_Lake_and_Madera_Lake.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Hensley, Eastman and Madera lakes from the air",
+  "by": "Dicklyon",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hensley_Lake_and_Eastman_Lake_and_Madera_Lake.jpg"
+ },
+ {
+  "id": "jennings",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Lake_Jennings.png/960px-Lake_Jennings.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "caption": "Lake Jennings",
+  "by": "Rickbramhall",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lake_Jennings.png"
  }
 ]
