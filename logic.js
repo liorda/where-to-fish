@@ -103,6 +103,8 @@ const Fish = (() => {
     const steps = []; for (let k = 0; k < per; k++) { const i = d * per + k, a = k * D.step, r = step(s, D, i, plant, nowH); if (r) steps.push({ i, a, ...r, light: a + D.step > up + D.step / 4 && a < down - D.step / 4, past: i * D.step + D.step <= nowH + D.step / 6 }); }
     const out = { date, L, up, down, plant, al, steps, v: null };
     for (const st of steps) for (const a of al) { const t = `${date}T${String(st.a).padStart(2, 0)}:00`, e = `${date}T${String(st.a + D.step - 1).padStart(2, 0)}:59`; if (a.on <= e && a.to >= t) st.v = Math.min(st.v, alertCap(s, a.e)); }
+    // something the score depends on has not arrived yet: no score rather than a guess
+    if (s.wait && !L.closed) { for (const st of steps) st.v = null; out.wait = s.wait; return out; }
     const use = steps.filter(x => x.light && !x.past); if (!use.length) { out.late = steps.length > 0; return out; }
     // the best three hours in a row set the day's score, with a little weight on the rest of the day
     const n = Math.min(3 / D.step, use.length), avg = k => use.slice(k, k + n).reduce((t, x) => t + x.v, 0) / n; let top = 0; for (let k = 1; k + n <= use.length; k++) if (avg(k) > avg(top)) top = k;
@@ -113,7 +115,7 @@ const Fish = (() => {
   const KINDS = { trout: /trout|mackinaw/i, steelhead: /steelhead/i, salmon: /kokanee|coho|salmon|chinook/i, bass: /largemouth|smallmouth|spotted|(?<!striped |white )\bbass/i, striper: /striped|white bass/i, perch: /surfperch/i, crab: /crab/i, flat: /halibut|flounder|sand dab/i, corbina: /corbina/i, sturgeon: /sturgeon/i, catfish: /catfish/i, crappie: /crappie|sunfish/i };
   const kinds = text => Object.keys(KINDS).filter(k => KINDS[k].test(text));
   function why(s, r) {
-    const b = r.best; if (r.L.closed) return r.L.why || ""; if (!b) return r.late ? "No daylight left today" : "No forecast"; const x = b.x, p = [];
+    const b = r.best; if (r.L.closed) return r.L.why || ""; if (r.wait) return "Waiting for " + r.wait.join(", "); if (!b) return r.late ? "No daylight left today" : "No forecast"; const x = b.x, p = [];
     if (s.t === "surf") { const h = x.surf; p.push(h == null ? "No wave forecast" : h >= 8 ? `Dangerous surf, about ${Math.round(h)} ft` : h >= 5 ? `Rough surf, about ${Math.round(h)} ft` : `Surf about ${Math.max(1, Math.round(h))} ft`); }
     if (s.t === "river" && !s.tidal) { const q = x.flow; if (!q || !s.flow) p.push("No flow reading"); else p.push(q.cfs > s.flow[3] ? "Blown out, too high" : q.cfs > (s.flow[2] + s.flow[3]) / 2 ? "High" : b.x.mud ? "Still muddy after high water" : q.cfs > s.flow[2] ? "A little high" : q.cfs < s.flow[0] ? "Very low" : q.cfs < s.flow[1] ? "Low" : "Good flow"); }
     if (x.snow) p.push("snow"); else if (x.rain >= .1) p.push("rain");

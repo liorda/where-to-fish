@@ -68,23 +68,39 @@ const Live = (() => {
     return { ...D, day0, tides: Object.fromEntries(Object.entries(D.tides).map(([k, t]) => [k, t && t.map(p => [rnd(p[0] - d * 24, 2), p[1], p[2]])])), fc: Object.fromEntries(Object.entries(D.fc).map(([k, f]) => [k, { ...f, q: slide(f.q, n) }])), spots: D.spots.map(s => ({ ...s, wx: s.wx && S(s.wx), sea: s.sea && S(s.sea) })) };
   }
   const today = () => wall(Date.now()).slice(0, 10);
-  /* first: ids to collect first. show(data, finished): called when those are ready, and again at the end. */
+  /* first: ids to collect first. show(data, finished) runs as soon as there is something to list, then again as slower
+     services answer. A spot still missing something its score depends on carries wait: [names], and gets no score yet. */
   async function collect(SPOTS, old, first, show, tick) {
     const now = Date.now(), made = wall(now), day0 = made.slice(0, 10), zero = Date.parse(day0 + "T00:00Z"), nowH = hours(now, zero); old = old && old.step === STEP ? shift(old, day0) : null;
-    const before = new Map((old ? old.spots : []).map(s => [s.id, s])), D = { made, day0, step: STEP, tides: {}, fc: {}, low: {}, alerts: [], fresh: {} }, fails = [], uniq = k => [...new Set(SPOTS.map(s => s[k]).filter(Boolean))], wx = new Map(), T = uniq("tide"), F = uniq("lid"), want = new Set(first), A = SPOTS.filter(s => want.has(s.id)), B = SPOTS.filter(s => !want.has(s.id)); let done = 0; const total = A.length + T.length + F.length + 4, step = () => tick && tick(Math.min(1, ++done / total));
-    let sea = {}, g = null, state = null, al = null;
-    const grab = s => weather(s, zero).then(w => { if (w) wx.set(s.id, w); });
-    await Promise.all([pool(A, 8, s => grab(s).then(step)), pool(T, 5, async t => { D.tides[t] = await tide(t, day0) || (old && old.tides[t]) || null; if (!D.tides[t]) fails.push("tide " + t); step(); }), pool(F, 5, async f => { const r = await river(f, zero) || (old && old.fc[f]); if (r) D.fc[f] = r; step(); }),
-      marine(SPOTS.filter(s => s.t === "surf"), day0, nowH).then(r => { sea = r; step(); }), gauges(uniq("g"), now).then(r => { g = r; step(); }), get("state.json?t=" + Math.floor(now / 6e5)).then(r => { state = r; step(); }), get("https://api.weather.gov/alerts/active?area=CA").then(r => { al = r; step(); })]);
-    if (al) D.alerts = al.features.map(({ properties: p }) => ({ e: p.event, on: wall(Date.parse(p.onset || p.effective)), to: wall(Date.parse(p.ends || p.expires)), z: p.geocode.UGC || [] })); else { fails.push("alerts"); if (old) D.alerts = old.alerts; }
-    if (!Object.keys(sea).length) fails.push("waves"); if (!g) fails.push("gauges"); state = state || (old && old.state) || {}; D.state = state; D.low = state.low || {};
+    const before = new Map((old ? old.spots : []).map(s => [s.id, s])), uniq = k => [...new Set(SPOTS.map(s => s[k]).filter(Boolean))], T = uniq("tide"), F = uniq("lid"), want = new Set(first), A = SPOTS.filter(s => want.has(s.id)), B = SPOTS.filter(s => !want.has(s.id));
+    const D = { made: old ? old.made : made, day0, step: STEP, tides: { ...(old && old.tides) }, fc: { ...(old && old.fc) }, low: {}, alerts: old ? old.alerts : [], fresh: {} }, fails = [], wx = new Map(), got = new Set(); // got: everything that has answered or given up
+    let sea = {}, g = null, state = null, al = null, done = 0, shown = false, timer = null, over = false, near = false; const total = SPOTS.length + T.length + F.length + 4;
     const put = () => {
-      D.spots = SPOTS.map(s => { const o = { ...s }, b = before.get(s.id) || {}, z = new Set(s.z); o.wx = wx.get(s.id) || b.wx || null; if (s.t === "surf") o.sea = sea[s.id] || b.sea; if (s.g) { const n = g ? g[s.g] : b.now; if (n) o.now = n; } if ((state.plants || {})[s.id]) o.pl = state.plants[s.id]; if ((state.extra || {})[s.id]) o.pl2 = state.extra[s.id]; o.al = al ? D.alerts.flatMap((a, i) => a.z.some(q => z.has(q)) ? [i] : []) : b.al || []; return o; });
+      const st = state || (old && old.state) || {}; D.state = st; D.low = st.low || {};
+      D.spots = SPOTS.map(s => {
+        const o = { ...s }, b = before.get(s.id) || {}, z = new Set(s.z), w = [], need = (k, have, name) => { if (!got.has(k) && !have) w.push(name); };
+        o.wx = wx.get(s.id) || b.wx || null; if (s.t === "surf") o.sea = sea[s.id] || b.sea; if (s.g) { const n = g ? g[s.g] : b.now; if (n) o.now = n; } if ((st.plants || {})[s.id]) o.pl = st.plants[s.id]; if ((st.extra || {})[s.id]) o.pl2 = st.extra[s.id];
+        o.al = al ? D.alerts.flatMap((a, i) => a.z.some(q => z.has(q)) ? [i] : []) : b.al || [];
+        need("wx " + s.id, o.wx, "weather"); need("alerts", old, "weather alerts"); if (s.t !== "surf") need("state", old && old.state, s.t === "lake" ? "trout plants" : "closures"); if (s.t === "surf") need("waves", o.sea, "waves"); if (s.g) need("gauges", o.now, "river gauge");
+        for (const f of [s.lid, s.proxy]) if (f) need("fc " + f, D.fc[f], "river forecast"); if (s.tide) need("tide " + s.tide, D.tides[s.tide], "tides"); if (w.length) o.wait = [...new Set(w)]; return o;
+      });
       const span = a => a.length ? [a.sort()[0], a[a.length - 1]] : null, i = x => wall(Date.parse(x));
-      D.fresh = { weather: span(D.spots.filter(s => s.wx && (want.has(s.id) || wx.size > want.size)).map(s => i(s.wx.upd))), alerts: al ? made : old && old.fresh.alerts, waves: Object.keys(sea).length ? made : old && old.fresh.waves, gauges: span(D.spots.filter(s => s.now && s.now.at).map(s => s.now.at)), rivers: span(Object.values(D.fc).map(f => i(f.iss))), low: state.lowUpdated, lowMade: state.lowMade, plants: state.plantsMade }; D.fails = fails;
+      D.fresh = { weather: span(D.spots.filter(s => s.wx && (want.has(s.id) || wx.size > want.size)).map(s => i(s.wx.upd))), alerts: al ? made : old && old.fresh.alerts, waves: Object.keys(sea).length ? made : old && old.fresh.waves, gauges: span(D.spots.filter(s => s.now && s.now.at).map(s => s.now.at)), rivers: span(Object.values(D.fc).map(f => i(f.iss))), low: st.lowUpdated, lowMade: st.lowMade, plants: st.plantsMade }; D.fails = [...fails];
     };
-    if (A.length && wx.size < A.length / 2) return null; // no usable connection: keep what we had
-    put(); show({ ...D }, !B.length); if (B.length) { await pool(B, 6, grab); put(); show({ ...D }, true); } return D;
+    const send = end => { shown = true; put(); show({ ...D, tides: { ...D.tides }, fc: { ...D.fc } }, end); };
+    // first look: all nearby weather is in, or 5 seconds have passed and some is. After that, at most one redraw every 2 seconds
+    const look = () => { if (over || timer || !wx.size) return; if (shown) timer = setTimeout(() => { timer = null; if (!over) send(false); }, 2000); else if (near || Date.now() - now >= 5000) send(false); };
+    const ok = k => { got.add(k); done++; if (tick) tick(Math.min(1, done / total)); if (k.slice(0, 3) !== "wx " || want.has(k.slice(3))) look(); }, grab = s => weather(s, zero).then(w => { if (w) wx.set(s.id, w); ok("wx " + s.id); }), late = setTimeout(look, 5000);
+    await Promise.all([pool(A, 8, grab).then(() => { near = true; look(); return pool(B, 6, grab); }),
+      pool(T, 5, async t => { const r = await tide(t, day0); if (r) D.tides[t] = r; else if (!D.tides[t]) { D.tides[t] = null; fails.push("tide " + t); } ok("tide " + t); }),
+      pool(F, 5, async f => { const r = await river(f, zero); if (r) D.fc[f] = r; ok("fc " + f); }),
+      marine(SPOTS.filter(s => s.t === "surf"), day0, nowH).then(r => { sea = r; if (!Object.keys(sea).length) fails.push("waves"); ok("waves"); }),
+      gauges(uniq("g"), now).then(r => { g = r; if (!g) fails.push("gauges"); ok("gauges"); }),
+      get("state.json?t=" + Math.floor(now / 6e5)).then(r => { state = r; ok("state"); }),
+      get("https://api.weather.gov/alerts/active?area=CA").then(r => { al = r; if (al) D.alerts = al.features.map(({ properties: p }) => ({ e: p.event, on: wall(Date.parse(p.onset || p.effective)), to: wall(Date.parse(p.ends || p.expires)), z: p.geocode.UGC || [] })); else fails.push("alerts"); ok("alerts"); })]);
+    over = true; clearTimeout(timer); clearTimeout(late);
+    if (A.length && A.filter(s => wx.has(s.id)).length < A.length / 2) { if (!shown) return null; fails.push("weather"); } else D.made = made; // no usable connection: keep what we had, with its own age
+    send(true); return D;
   }
   return { collect, shift, today, wall };
 })();
