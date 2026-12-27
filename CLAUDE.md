@@ -1,0 +1,39 @@
+# Where to fish: project notes
+
+A static web app (no build step, no framework) for GitHub Pages at https://liorda.github.io/where-to-fish/. It ranks 120 California surf, lake and river spots by fishing conditions for 8 days, within a 1, 2 or 3 hour drive. It is meant to be installed on Android from Chrome ("Add to home screen") and run full screen.
+
+## What the owner asked for
+- Centered on wherever they are, by GPS, never on a fixed address. Do not put anyone's home or location in the code. The default town is San Francisco.
+- Surf, lakes and rivers, in 1, 2 and 3 hour drive bands.
+- One screen: the page never scrolls, only the list, the day strip and the panels do. Dense and compact.
+- Sorting, themes, icons, colors and effects. Data freshness always visible. Photos of the locations.
+- Links open in Chrome's in-app tab, not with a warning. That is why external links use target="_blank".
+- Direct, precise wording. Plain English, no filler.
+
+## Files
+- `index.html`: markup, CSS, themes (`data-skin`), all drawing code, install button, GPS, panels.
+- `logic.js`: scoring and legal-season rules. Pure functions, also loads in Node.
+- `live.js`: collects forecasts in the browser. Every service it uses allows cross-site requests: api.weather.gov, marine-api.open-meteo.com, api.tidesandcurrents.noaa.gov, waterservices.usgs.gov, api.water.noaa.gov. In-range spots load first, then the rest. The last result is kept in Cache Storage (`fish-live`) for offline use.
+- `spots.json`: the catalog. `grid` is the Weather Service grid, `z` the alert zones, `tide` the NOAA station, `sh` the share of ocean swell that reaches the beach, `g` the USGS gauge, `lid` the river forecast point, `proxy` a neighbor whose forecast shape is borrowed, `flow` = [too low, good from, good to, too high] in cfs, `clr` hours to clear after high water, `season` and `until` the season rule, `low` the column in the state low-flow tables.
+- `places.json`: towns, ZIP to town index, state outlines, and `drive`: per town, flat pairs of [spot index in `ids`, minutes]. Minutes are OSRM times x 0.92, up to 190. A new spot must be added to `spots.json`, to `ids` and to every town's `drive` list.
+- `state.json`: low-flow closures and trout plants. Those two state pages block cross-site reads, so `scripts/state.py` collects them.
+- `.github/workflows/deploy.yml`: deploys on every push to main. Twice a day it also runs `scripts/state.py`, commits `state.json` and deploys. It deploys Pages itself on purpose: commits made with the Actions token do not trigger a Pages build.
+- `sw.js`: offline support, network first for code and data. Raise `V` if the shell file list changes.
+- `tools/check_app.py`: phone-size browser check. `tools/add_photos.py`: adds queued photos.
+
+## Facts to respect
+- Scores rate conditions, not the odds of a catch. Flow ranges, `sh`, and weights are estimates and the app says so.
+- Safety caps must stay: dangerous surf, flood-level flow and severe alerts force a low score.
+- A closed water never gets a score. Season rules were checked on December 27, 2026 against the 2026 state freshwater booklet.
+- Google's photos may not be copied into the app. Photos are openly licensed Wikimedia Commons files. Keep author, license and link on each.
+- Wikimedia limits downloads. Honor its wait times, do not look for a way around them.
+
+## Tested, and not tested
+- Tested in phone-size Chromium: live refresh (about 14 s), GPS, back button, offline, 0 page scroll. Live scores matched the original collector on 954 of 960 daily scores, the rest within 3 points.
+- Not tested: a real Android phone, the install button, and `scripts/state.py` running on GitHub's servers. The state site may refuse them. If so, the script keeps the last good copy.
+
+## Open work
+1. Photos: 58 of 120 spots have one. 42 are queued in `tools/photo_queue.json`. These have no source yet: centerville, manchester, sunset-beach, moss-landing, silver-strand, lewiston, amador, modesto-res, eastman, pleasant-valley, isabella, casitas, dixon, jennings, klamath, russian-upper, sac-discovery, yuba, san-joaquin, owens.
+2. Dated text: `index.html` says crab traps are not allowed until January 2, 2027, 8:01 am, and that some sturgeon waters close January 1 to March 15. Update both, and "Rules checked", after those dates.
+3. `logic.js` has fixed season dates (San Pablo Reservoir assumed closed until February 6). `until` dates in `spots.json` end in 2027. Check them each season.
+4. California only. Other states would need new spots, season rules and drive times.
