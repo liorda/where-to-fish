@@ -14,6 +14,7 @@ A static web app (no build step, no framework) for GitHub Pages at https://liord
 - `index.html`: markup, CSS, themes (`data-skin`), all drawing code, install button, GPS, panels.
 - `logic.js`: scoring and legal-season rules. Pure functions, also loads in Node. Every hour gets a score. Rain and tide movement are judged over the three hours around it. The day's score is 75% the best three daylight hours in a row and 25% the average of the rest. `D.step` is the hours per step (1 now); scoring still reads older saved data with 3.
 - Fish icons: `Fish.kinds(text)` in `logic.js` sorts a spot's `fish` line into 12 kinds. `FISH` in `index.html` holds a silhouette for each. A new fish name in `spots.json` must match one of the kinds.
+- Fish filter: `S.fish` holds the picked kinds (empty means all). `fits(s)` keeps a spot that lists any of them. It applies to the list, map and day strip. The score stays the water's score, not one per fish.
 - `live.js`: collects forecasts in the browser. Every service it uses allows cross-site requests: api.weather.gov, marine-api.open-meteo.com, api.tidesandcurrents.noaa.gov, waterservices.usgs.gov, api.water.noaa.gov. In-range spots load first, then the rest. The last result is kept in Cache Storage (`fish-live`) for offline use.
 - `spots.json`: the catalog. `grid` is the Weather Service grid, `z` the alert zones, `tide` the NOAA station, `sh` the share of ocean swell that reaches the beach, `g` the USGS gauge, `lid` the river forecast point, `proxy` a neighbor whose forecast shape is borrowed, `flow` = [too low, good from, good to, too high] in cfs, `clr` hours to clear after high water, `season` and `until` the season rule, `low` the column in the state low-flow tables.
 - `places.json`: towns, ZIP to town index, state outlines, and `drive`: per town, flat pairs of [spot index in `ids`, minutes]. Minutes are OSRM times x 0.92, up to 190. A new spot must be added to `spots.json`, to `ids` and to every town's `drive` list.
@@ -27,7 +28,7 @@ A static web app (no build step, no framework) for GitHub Pages at https://liord
 - Scores rate conditions, not the odds of a catch. Flow ranges, `sh`, and weights are estimates and the app says so.
 - Safety caps must stay: dangerous surf, flood-level flow and severe alerts force a low score.
 - A closed water never gets a score. Season rules were checked on December 27, 2026 against the 2026 state freshwater booklet.
-- Google's photos may not be copied into the app. Photos are openly licensed Wikimedia Commons files. Keep author, license and link on each.
+- Google's photos may not be copied into the app. Photos are openly licensed or public domain, from Wikimedia Commons, Flickr, USGS and the Library of Congress. Keep author, license and link on each.
 - Wikimedia limits downloads. Honor its wait times, do not look for a way around them.
 
 ## Tested, and not tested
@@ -36,7 +37,7 @@ A static web app (no build step, no framework) for GitHub Pages at https://liord
 - Not tested: a real Android phone and the install button.
 
 ## Open work
-1. Photos: 113 of 120 spots have one, each looked at. No suitable open photo was found on Wikimedia Commons for amador, modesto-res, eastman, yuba, mokelumne, tuolumne, san-joaquin.
+1. Photos: 117 of 120 spots have one, each looked at. None found for amador, modesto-res, tuolumne. Openverse (searches open Flickr photos) limits daily use: honor its wait time. Flickr's own search is closed to automated tools.
 2. Dated text: `index.html` says crab traps are not allowed until January 2, 2027, 8:01 am, and that some sturgeon waters close January 1 to March 15. Update both, and "Rules checked", after those dates.
 3. `logic.js` has fixed season dates (San Pablo Reservoir assumed closed until February 6). `until` dates in `spots.json` end in 2027. Check them each season.
 4. California only. Other states would need new spots, season rules and drive times.
