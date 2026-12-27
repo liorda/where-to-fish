@@ -109,6 +109,9 @@ const Fish = (() => {
     const peak = avg(top), mean = use.reduce((t, x) => t + x.v, 0) / use.length, best = out.best = use[top + (n - 1 >> 1)]; let a = use[top].a, b = use[top + n - 1].a + D.step; for (const x of use) { if (x.a === b && x.v >= peak - 5) b += D.step; } for (const x of [...use].reverse()) if (x.a + D.step === a && x.v >= peak - 5) a -= D.step;
     out.win = [Math.max(a, up - .5, nowH - d * 24), Math.min(b, down + .5)]; out.raw = Math.round(.75 * peak + .25 * mean); if (!L.closed) out.v = out.raw; return out;
   }
+  // Which kinds of fish a catalog line names. "Bass" alone means black bass: largemouth, smallmouth or spotted
+  const KINDS = { trout: /trout|mackinaw/i, steelhead: /steelhead/i, salmon: /kokanee|coho|salmon|chinook/i, bass: /largemouth|smallmouth|spotted|(?<!striped |white )\bbass/i, striper: /striped|white bass/i, perch: /surfperch/i, crab: /crab/i, flat: /halibut|flounder|sand dab/i, corbina: /corbina/i, sturgeon: /sturgeon/i, catfish: /catfish/i, crappie: /crappie|sunfish/i };
+  const kinds = text => Object.keys(KINDS).filter(k => KINDS[k].test(text));
   function why(s, r) {
     const b = r.best; if (r.L.closed) return r.L.why || ""; if (!b) return r.late ? "No daylight left today" : "No forecast"; const x = b.x, p = [];
     if (s.t === "surf") { const h = x.surf; p.push(h == null ? "No wave forecast" : h >= 8 ? `Dangerous surf, about ${Math.round(h)} ft` : h >= 5 ? `Rough surf, about ${Math.round(h)} ft` : `Surf about ${Math.max(1, Math.round(h))} ft`); }
@@ -119,6 +122,6 @@ const Fish = (() => {
     if (s.tide && Math.abs(x.move) > 2) p.push(x.move > 0 ? "strong incoming tide" : "strong outgoing tide");
     const t = p.join(", "); return t[0].toUpperCase() + t.slice(1);
   }
-  return { day, why, words, sun, moon, tideAt, ymd, dow, hoursNow, flowAt, legal, isoWeek, recent };
+  return { day, why, words, sun, moon, tideAt, ymd, dow, hoursNow, flowAt, legal, isoWeek, recent, kinds };
 })();
 if (typeof module !== "undefined") module.exports = Fish;
