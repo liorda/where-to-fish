@@ -16,10 +16,11 @@ A static web app (no build step, no framework) for GitHub Pages at https://liord
 - `live.js`: collects forecasts in the browser. Every service it uses allows cross-site requests: api.weather.gov, marine-api.open-meteo.com, api.tidesandcurrents.noaa.gov, waterservices.usgs.gov, api.water.noaa.gov. In-range spots load first, then the rest. The last result is kept in Cache Storage (`fish-live`) for offline use.
 - `spots.json`: the catalog. `grid` is the Weather Service grid, `z` the alert zones, `tide` the NOAA station, `sh` the share of ocean swell that reaches the beach, `g` the USGS gauge, `lid` the river forecast point, `proxy` a neighbor whose forecast shape is borrowed, `flow` = [too low, good from, good to, too high] in cfs, `clr` hours to clear after high water, `season` and `until` the season rule, `low` the column in the state low-flow tables.
 - `places.json`: towns, ZIP to town index, state outlines, and `drive`: per town, flat pairs of [spot index in `ids`, minutes]. Minutes are OSRM times x 0.92, up to 190. A new spot must be added to `spots.json`, to `ids` and to every town's `drive` list.
+- `map/`: the land detail under the markers. `detail.json` has lakes, rivers, roads, built-up areas, peak and region names. `relief.webp` is shaded relief with see-through shade and light, so it works on every theme. `tools/build_map.py` rebuilds both. The app works without them.
 - `state.json`: low-flow closures and trout plants. Those two state pages block cross-site reads, so `scripts/state.py` collects them.
 - `.github/workflows/deploy.yml`: deploys on every push to main. Twice a day it also runs `scripts/state.py`, commits `state.json` and deploys. It deploys Pages itself on purpose: commits made with the Actions token do not trigger a Pages build.
 - `sw.js`: offline support, network first for code and data. Raise `V` if the shell file list changes.
-- `tools/check_app.py`: phone-size browser check. `tools/add_photos.py`: adds queued photos.
+- `tools/check_app.py`: phone-size browser check. `tools/add_photos.py`: adds queued photos from `tools/photo_queue.json` (empty now).
 
 ## Facts to respect
 - Scores rate conditions, not the odds of a catch. Flow ranges, `sh`, and weights are estimates and the app says so.
@@ -30,10 +31,11 @@ A static web app (no build step, no framework) for GitHub Pages at https://liord
 
 ## Tested, and not tested
 - Tested in phone-size Chromium: live refresh (about 14 s), GPS, back button, offline, 0 page scroll. Live scores matched the original collector on 954 of 960 daily scores, the rest within 3 points.
-- Not tested: a real Android phone, the install button, and `scripts/state.py` running on GitHub's servers. The state site may refuse them. If so, the script keeps the last good copy.
+- `scripts/state.py` reached both state pages from GitHub's servers on December 27, 2026. If they ever refuse it, the script keeps the last good copy.
+- Not tested: a real Android phone and the install button.
 
 ## Open work
-1. Photos: 58 of 120 spots have one. 42 are queued in `tools/photo_queue.json`. These have no source yet: centerville, manchester, sunset-beach, moss-landing, silver-strand, lewiston, amador, modesto-res, eastman, pleasant-valley, isabella, casitas, dixon, jennings, klamath, russian-upper, sac-discovery, yuba, san-joaquin, owens.
+1. Photos: 113 of 120 spots have one, each looked at. No suitable open photo was found on Wikimedia Commons for amador, modesto-res, eastman, yuba, mokelumne, tuolumne, san-joaquin.
 2. Dated text: `index.html` says crab traps are not allowed until January 2, 2027, 8:01 am, and that some sturgeon waters close January 1 to March 15. Update both, and "Rules checked", after those dates.
 3. `logic.js` has fixed season dates (San Pablo Reservoir assumed closed until February 6). `until` dates in `spots.json` end in 2027. Check them each season.
 4. California only. Other states would need new spots, season rules and drive times.

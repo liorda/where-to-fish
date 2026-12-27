@@ -1,5 +1,5 @@
 // Keeps the app usable without a signal. Forecast services are never cached here.
-const V = "fish-shell-1", SHELL = ["./", "index.html", "logic.js", "live.js", "fonts.css", "places.json", "spots.json", "photos/photos.json", "photos/thumbs.jpg", "manifest.webmanifest"];
+const V = "fish-shell-2", SHELL = ["./", "index.html", "logic.js", "live.js", "fonts.css", "places.json", "spots.json", "photos/photos.json", "photos/thumbs.jpg", "map/detail.json", "map/relief.webp", "manifest.webmanifest"];
 self.addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith("fish-shell") && n !== V).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
