@@ -301,9 +301,19 @@ function use(d,start){const was=D&&day+Date.parse(D.day0)/864e5;D=d;cache.clear(
 async function update(){if(busy!=null||!SP)return;busy=0;if(D){age();if(sheet==="fresh")show("fresh",1)}const r=P.drive[ti()],near=[];for(let i=0;i<r.length;i+=2)near.push(P.ids[r[i]]);
   let ok=null;try{ok=await Live.collect(SP,D,near.length?near:P.ids,(d,end)=>{const s=!D;if(end)busy=null;use(d,s?1:0);if(end)keep(d)},f=>{busy=f*.95;if(D)age()})}catch(e){console.error(e)}
   busy=null;if(D){age();if(sheet==="fresh")show("fresh",1)}if(!ok&&!D)$("list").innerHTML='<p class="none">Could not reach the forecast services. Check your connection, then reopen the app.</p>'}
-function locate(asked){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude,[d,t]=P.towns.reduce((a,t)=>{const d=Math.hypot((t[1]-la)*69,(t[2]-lo)*69*Math.cos(la*Math.PI/180));return d<a[0]?[d,t]:a},[9e9,null]);
-  if(d>45){note("You are outside California. Showing "+S.town+".");return}if(t[0]!==S.town||asked||!S.follow){setTown(t[0],1);if(asked)note("Starting from "+t[0])}},()=>{if(asked)note("Location is off. Allow it for this app in Chrome's site settings, or enter a town.");},{maximumAge:6e5,timeout:12000,enableHighAccuracy:false})}
-let nt;function note(t){$("note").textContent=t;$("note").hidden=false;clearTimeout(nt);nt=setTimeout(()=>$("note").hidden=true,5000)}
+// Ask for precise GPS. The first readings are often rough, so wait up to 8 seconds after the first one for a reading good to 500 m, then use the best
+let finding=null;
+function locate(asked){const G=navigator.geolocation;if(!G)return;if(asked)note("Finding your location",30000);if(finding){finding.asked=finding.asked||asked;return}
+  const f=finding={asked};let best=null,tm,id;const end=()=>{if(finding!==f)return;finding=null;clearTimeout(tm);G.clearWatch(id);if(best)place(best.coords,f.asked)},
+    off=()=>{if(finding!==f)return;end();if(f.asked)note("Location is off. Allow it for this app in Chrome's site settings, or enter a town.")},
+    none=()=>{if(finding!==f)return;end();if(f.asked)note("Your phone could not find its location. Try again outside, or enter a town.")};
+  id=G.watchPosition(p=>{if(finding!==f)return;if(!best||p.coords.accuracy<best.coords.accuracy)best=p;if(best.coords.accuracy<=500)end();else tm=tm||setTimeout(end,8000)},
+    e=>{if(e.code===1)off();else if(!best&&!f.low){f.low=1;G.getCurrentPosition(p=>{if(finding===f&&!best){best=p;end()}},x=>x.code===1?off():none(),{maximumAge:6e5,timeout:12000,enableHighAccuracy:false})}},{maximumAge:asked?0:6e4,timeout:15000,enableHighAccuracy:true})}
+function place(c,asked){const la=c.latitude,lo=c.longitude,mi=t=>Math.hypot((t[1]-la)*69,(t[2]-lo)*69*Math.cos(la*Math.PI/180)),t=P.towns.reduce((a,b)=>mi(b)<mi(a)?b:a),err=c.accuracy/1609,rough=err>2;
+  if(mi(t)>45){note("You are outside California. Showing "+S.town+".");return}
+  if(!asked&&rough&&S.follow&&mi(P.towns[ti()])<=err+3)return; // too rough to move you off a town that still fits
+  if(t[0]!==S.town||asked||!S.follow)setTown(t[0],1);if(asked)note(rough?`Rough location, only good to about ${Math.round(err)} miles. Showing ${t[0]}. For a better one, turn on precise location for Chrome in Android settings, or enter your town.`:"Starting from "+t[0],rough?12000:5000)}
+let nt;function note(t,ms=5000){$("note").textContent=t;$("note").hidden=false;clearTimeout(nt);nt=setTimeout(()=>$("note").hidden=true,ms)}
 $("body").addEventListener("click",e=>{if(e.target.closest("#gps"))locate(1);if(e.target.closest("#redo"))update();if(e.target.closest("#inst"))install()});
 let ask=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;$("get").hidden=false});addEventListener("appinstalled",()=>{ask=null;$("get").hidden=true});const install=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$("get").hidden=true};$("get").onclick=install;
 const wake=()=>{if(document.visibilityState!=="visible"||!P)return;if(D){const n=Fish.hoursNow(D.day0);if(Math.floor(n)!==Math.floor(now)){const d=Live.shift(D,Live.today());if(d)use(d,0)}age()}if(S.follow)locate(0);if(navigator.onLine&&(!D||ageH(D.made)>((D.fails||[]).length?.25:1)))update()};
