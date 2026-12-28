@@ -1,6 +1,6 @@
 # Where to fish
 
-A web app that ranks California surf beaches, lakes and rivers by fishing conditions within a 1, 2 or 3 hour drive.
+A web app that ranks California surf beaches, public piers, lakes and rivers by fishing conditions within a 1, 2 or 3 hour drive.
 
 - `index.html`, `logic.js`, `live.js`: the app. It collects forecasts in the browser from the National Weather Service, NOAA, USGS and Open-Meteo.
 - `spots.json`: the spot catalog. Flow ranges and beach shelter values are estimates.

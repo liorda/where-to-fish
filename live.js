@@ -79,9 +79,9 @@ const Live = (() => {
       const st = state || (old && old.state) || {}; D.state = st; D.low = st.low || {};
       D.spots = SPOTS.map(s => {
         const o = { ...s }, b = before.get(s.id) || {}, z = new Set(s.z), w = [], need = (k, have, name) => { if (!got.has(k) && !have) w.push(name); };
-        o.wx = wx.get(s.id) || b.wx || null; if (s.t === "surf") o.sea = sea[s.id] || b.sea; if (s.g) { const n = g ? g[s.g] : b.now; if (n) o.now = n; } if ((st.plants || {})[s.id]) o.pl = st.plants[s.id]; if ((st.extra || {})[s.id]) o.pl2 = st.extra[s.id];
+        o.wx = wx.get(s.id) || b.wx || null; if (s.sh) o.sea = sea[s.id] || b.sea; if (s.g) { const n = g ? g[s.g] : b.now; if (n) o.now = n; } if ((st.plants || {})[s.id]) o.pl = st.plants[s.id]; if ((st.extra || {})[s.id]) o.pl2 = st.extra[s.id];
         o.al = al ? D.alerts.flatMap((a, i) => a.z.some(q => z.has(q)) ? [i] : []) : b.al || [];
-        need("wx " + s.id, o.wx, "weather"); need("alerts", old, "weather alerts"); if (s.t !== "surf") need("state", old && old.state, s.t === "lake" ? "trout plants" : "closures"); if (s.t === "surf") need("waves", o.sea, "waves"); if (s.g) need("gauges", o.now, "river gauge");
+        need("wx " + s.id, o.wx, "weather"); need("alerts", old, "weather alerts"); if (s.t === "lake" || s.t === "river") need("state", old && old.state, s.t === "lake" ? "trout plants" : "closures"); if (s.sh) need("waves", o.sea, "waves"); if (s.g) need("gauges", o.now, "river gauge");
         for (const f of [s.lid, s.proxy]) if (f) need("fc " + f, D.fc[f], "river forecast"); if (s.tide) need("tide " + s.tide, D.tides[s.tide], "tides"); if (w.length) o.wait = [...new Set(w)]; return o;
       });
       const span = a => a.length ? [a.sort()[0], a[a.length - 1]] : null, i = x => wall(Date.parse(x));
@@ -90,11 +90,12 @@ const Live = (() => {
     const send = end => { shown = true; put(); show({ ...D, tides: { ...D.tides }, fc: { ...D.fc } }, end); };
     // first look: all nearby weather is in, or 5 seconds have passed and some is. After that, at most one redraw every 2 seconds
     const look = () => { if (over || timer || !wx.size) return; if (shown) timer = setTimeout(() => { timer = null; if (!over) send(false); }, 2000); else if (near || Date.now() - now >= 5000) send(false); };
-    const ok = k => { got.add(k); done++; if (tick) tick(Math.min(1, done / total)); if (k.slice(0, 3) !== "wx " || want.has(k.slice(3))) look(); }, grab = s => weather(s, zero).then(w => { if (w) wx.set(s.id, w); ok("wx " + s.id); }), late = setTimeout(look, 5000);
+    const ok = k => { got.add(k); done++; if (tick) tick(Math.min(1, done / total)); if (k.slice(0, 3) !== "wx " || want.has(k.slice(3))) look(); }, cells = new Map(), cell = s => { if (!cells.has(s.grid)) cells.set(s.grid, weather(s, zero)); return cells.get(s.grid); }, // neighbors share one forecast square
+      grab = s => cell(s).then(w => { if (w) wx.set(s.id, w); ok("wx " + s.id); }), late = setTimeout(look, 5000);
     await Promise.all([pool(A, 8, grab).then(() => { near = true; look(); return pool(B, 6, grab); }),
       pool(T, 5, async t => { const r = await tide(t, day0); if (r) D.tides[t] = r; else if (!D.tides[t]) { D.tides[t] = null; fails.push("tide " + t); } ok("tide " + t); }),
       pool(F, 5, async f => { const r = await river(f, zero); if (r) D.fc[f] = r; ok("fc " + f); }),
-      marine(SPOTS.filter(s => s.t === "surf"), day0, nowH).then(r => { sea = r; if (!Object.keys(sea).length) fails.push("waves"); ok("waves"); }),
+      marine(SPOTS.filter(s => s.sh), day0, nowH).then(r => { sea = r; if (!Object.keys(sea).length) fails.push("waves"); ok("waves"); }),
       gauges(uniq("g"), now).then(r => { g = r; if (!g) fails.push("gauges"); ok("gauges"); }),
       get("state.json?t=" + Math.floor(now / 6e5)).then(r => { state = r; ok("state"); }),
       get("https://api.weather.gov/alerts/active?area=CA").then(r => { al = r; if (al) D.alerts = al.features.map(({ properties: p }) => ({ e: p.event, on: wall(Date.parse(p.onset || p.effective)), to: wall(Date.parse(p.ends || p.expires)), z: p.geocode.UGC || [] })); else fails.push("alerts"); ok("alerts"); })]);

@@ -74,6 +74,10 @@ const Fish = (() => {
     } else if (s.t === "lake") {
       const st = plant ? lerp(plant.days, [[0, 1], [14, 1], [30, .7], [60, .4]]) : .4;
       f = [["Wind", windS, 40], ["Rain", rainS, 20], ["Temperature", tempS, 15], ["Recent trout plant", st, 15], ["Cloud cover", lerp(sky, [[0, .6], [60, 1]]), 10]];
+    } else if (s.t === "pier") {
+      f = [["Tide movement", tide(), 45], ["Wind", windS, 30], ["Water clarity", clear, 15], ["Rain", rainS, 10]];
+      // jetties open to ocean swell: waves wash over the rocks, so the caps start lower than on a beach, and no wave forecast means no good score
+      if (s.sh) { const h = s.sea && s.sea.wave[i] != null ? s.sea.wave[i] * s.sh : null; x.surf = h; if (h == null) cap = 49; else if (h >= 5) cap = 10; else if (h >= 4) cap = 29; else if (h >= 3) cap = 49; }
     } else if (s.tidal) {
       const q = s.flow && flowAt(s, D, i); if (q) x.flow = q;
       f = [["Tide movement", tide(), 35], ["Wind", windS, 35], ["Water clarity", q ? Math.min(clear, lerp(q.cfs, [[s.flow[2], 1], [s.flow[3], .1]])) : clear, 20], ["Rain", rainS, 10]];
@@ -94,12 +98,13 @@ const Fish = (() => {
   function alertCap(s, e) {
     if (/Tornado|Flash Flood Warning|High Wind Warning|Blizzard|Winter Storm Warning|Avalanche|Extreme/.test(e)) return 15;
     if (/^Flood Warning/.test(e)) return s.t === "river" ? 15 : 40;
-    if (s.t === "surf") { if (/High Surf Warning|Coastal Flood Warning|Tsunami/.test(e)) return 10; if (/High Surf Advisory/.test(e)) return 29; if (/Beach Hazards|Rip Current/.test(e)) return 45; }
+    if (s.tide && /Tsunami/.test(e)) return 10; if (s.t === "pier" && /Coastal Flood Warning/.test(e)) return 10;
+    if (s.sh) { if (/High Surf Warning|Coastal Flood Warning|Tsunami/.test(e)) return 10; if (/High Surf Advisory/.test(e)) return 29; if (/Beach Hazards|Rip Current/.test(e)) return 45; }
     if (/Wind Advisory/.test(e)) return 45; return 100;
   }
   function day(s, D, d, nowH = -1) {
     const date = ymd(D.day0, d), L = legal(s, date, D.low), [up, down] = sun(date, s.lat, s.lon), per = 24 / D.step, plant = s.t === "lake" ? recent(s, date) : null;
-    const al = (s.al || []).map(i => D.alerts[i]).filter(a => a.on.slice(0, 10) <= date && a.to > date + "T05:00" && (s.tide || !/Coastal|Surf|Beach|Rip/.test(a.e)));
+    const al = (s.al || []).map(i => D.alerts[i]).filter(a => a.on.slice(0, 10) <= date && a.to > date + "T05:00" && (s.sh || !/Surf|Beach|Rip/.test(a.e)) && (s.tide || !/Coastal/.test(a.e)));
     const steps = []; for (let k = 0; k < per; k++) { const i = d * per + k, a = k * D.step, r = step(s, D, i, plant, nowH); if (r) steps.push({ i, a, ...r, light: a + D.step > up + D.step / 4 && a < down - D.step / 4, past: i * D.step + D.step <= nowH + D.step / 6 }); }
     const out = { date, L, up, down, plant, al, steps, v: null };
     for (const st of steps) for (const a of al) { const t = `${date}T${String(st.a).padStart(2, 0)}:00`, e = `${date}T${String(st.a + D.step - 1).padStart(2, 0)}:59`; if (a.on <= e && a.to >= t) st.v = Math.min(st.v, alertCap(s, a.e)); }
@@ -112,11 +117,12 @@ const Fish = (() => {
     out.win = [Math.max(a, up - .5, nowH - d * 24), Math.min(b, down + .5)]; out.raw = Math.round(.75 * peak + .25 * mean); if (!L.closed) out.v = out.raw; return out;
   }
   // Which kinds of fish a catalog line names. "Bass" alone means black bass: largemouth, smallmouth or spotted
-  const KINDS = { trout: /trout|mackinaw/i, steelhead: /steelhead/i, salmon: /kokanee|coho|salmon|chinook/i, bass: /largemouth|smallmouth|spotted|(?<!striped |white )\bbass/i, striper: /striped|white bass/i, perch: /surfperch/i, crab: /crab/i, flat: /halibut|flounder|sand dab/i, corbina: /corbina/i, sturgeon: /sturgeon/i, catfish: /catfish/i, crappie: /crappie|sunfish/i };
+  const KINDS = { trout: /trout|mackinaw/i, steelhead: /steelhead/i, salmon: /kokanee|coho|salmon|chinook/i, bass: /largemouth|smallmouth|spotted|(?<!striped |white )\bbass/i, striper: /striped|white bass/i, perch: /surfperch/i, crab: /crab/i, flat: /halibut|flounder|sand dab/i, corbina: /corbina/i, sturgeon: /sturgeon/i, catfish: /catfish/i, crappie: /crappie|sunfish/i, smelt: /smelt/i, shark: /shark|\bray/i, rockfish: /rockfish|lingcod|cabezon/i };
   const kinds = text => Object.keys(KINDS).filter(k => KINDS[k].test(text));
   function why(s, r) {
     const b = r.best; if (r.L.closed) return r.L.why || ""; if (r.wait) return "Waiting for " + r.wait.join(", "); if (!b) return r.late ? "No daylight left today" : "No forecast"; const x = b.x, p = [];
     if (s.t === "surf") { const h = x.surf; p.push(h == null ? "No wave forecast" : h >= 8 ? `Dangerous surf, about ${Math.round(h)} ft` : h >= 5 ? `Rough surf, about ${Math.round(h)} ft` : `Surf about ${Math.max(1, Math.round(h))} ft`); }
+    if (s.t === "pier" && s.sh) { const h = x.surf; p.push(h == null ? "No wave forecast" : h >= 5 ? `Dangerous waves, about ${Math.round(h)} ft` : h >= 3 ? `Rough waves, about ${Math.round(h)} ft` : `Waves about ${Math.max(1, Math.round(h))} ft`); }
     if (s.t === "river" && !s.tidal) { const q = x.flow; if (!q || !s.flow) p.push("No flow reading"); else p.push(q.cfs > s.flow[3] ? "Blown out, too high" : q.cfs > (s.flow[2] + s.flow[3]) / 2 ? "High" : b.x.mud ? "Still muddy after high water" : q.cfs > s.flow[2] ? "A little high" : q.cfs < s.flow[0] ? "Very low" : q.cfs < s.flow[1] ? "Low" : "Good flow"); }
     if (x.snow) p.push("snow"); else if (x.rain >= .1) p.push("rain");
     p.push(x.wind >= 20 ? `strong wind, ${Math.round(x.wind)} mph` : x.wind >= 12 ? `breezy, ${Math.round(x.wind)} mph` : "light wind");

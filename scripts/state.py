@@ -6,6 +6,7 @@ from datetime import datetime,timedelta
 from zoneinfo import ZoneInfo
 NOW=datetime.now(ZoneInfo("America/Los_Angeles")); ROOT=pathlib.Path(__file__).resolve().parent.parent; fails=[]
 UA={"User-Agent":"personal-fishing-forecast/1.0","Accept":"*/*"}
+# spot id: water name in the state schedule, then @county where two waters share a name
 PLANT={
  "lake-shasta": "^Shasta Lake",
  "whiskeytown": "Whiskeytown",
@@ -23,7 +24,15 @@ PLANT={
  "lafayette": "Lafayette",
  "contra-loma": "Contra Loma",
  "los-vaqueros": "Vaqueros",
- "chabot": "Lake Chabot|^Chabot",
+ "chabot": "Lake Chabot|^Chabot@Alameda",
+ "chabot-vallejo": "Lake Chabot|^Chabot@Solano",
+ "temescal": "Temescal",
+ "hidden-valley": "^Hidden Valley@Contra Costa",
+ "herman": "Lake Herman|^Herman Lake",
+ "lakeshore-park": "^Lakeshore Park@Alameda",
+ "lagoon-valley": "Lagoon Valley",
+ "ralphine": "Ralphine",
+ "foothill-pond": "^Foothill Reg",
  "merced": "Merced Lake|Lake Merced",
  "quarry-lakes": "Quarry|Horseshoe Lake",
  "shadow-cliffs": "Shadow Cliff",
@@ -97,6 +106,15 @@ def plants():
         return d.get("data",[])
     except Exception as e: fails.append(f"plants {e}"); return []
 
+PIERS="https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds3090_fmu/FeatureServer/0/query?where=1%3D1&outFields=pier,notes&returnGeometry=false&f=json"
+def piers():
+    """What changed in the state's pier list since scripts/piers.json was last reviewed"""
+    try: now={x["attributes"]["pier"].strip():"closed" in (x["attributes"]["pier"]+(x["attributes"]["notes"] or "")).lower() for x in json.loads(get(PIERS))["features"]}
+    except Exception as e: fails.append(f"piers {e}"); return None
+    if len(now)<100: fails.append(f"pier list too short: {len(now)}"); return None
+    known=json.loads((ROOT/"scripts/piers.json").read_text(encoding="utf-8"))
+    return {"changed":[f"new: {n}" for n in now if n not in known]+[f"gone: {n}" for n in known if n not in now]+[("closed: " if now[n] else "reopened: ")+n for n in now if n in known and now[n]!=known[n]]}
+
 def main():
     f=ROOT/"state.json"; old=json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     low=lowflow(); pl=plants(); now=NOW.isoformat()[:16]; new=dict(old)
@@ -104,6 +122,9 @@ def main():
     if len(low)>=15: new.update(low=low,lowUpdated=max(LOWUP) if LOWUP else None,lowMade=now)
     if pl:
         ok=lambda p:"Trout" in (p.get("FishType") or "") or "Salmon" in (p.get("FishType") or "")
-        new.update(plants={k:sorted({(p.get("WeekOfPlant") or "").strip() for p in pl if ok(p) and re.search(v,p.get("WaterName") or "",re.I)}) for k,v in PLANT.items()},plantsMade=now)
-    f.write_text(json.dumps(new,separators=(",",":"),ensure_ascii=False),encoding="utf-8"); print("low",len(low),"plants",len(pl),"fails",fails)
+        hit=lambda p,v:re.search(v.split("@")[0],p.get("WaterName") or "",re.I) and v.partition("@")[2] in (p.get("Counties") or "")
+        new.update(plants={k:sorted({(p.get("WeekOfPlant") or "").strip() for p in pl if ok(p) and hit(p,v)}) for k,v in PLANT.items()},plantsMade=now)
+    pr=piers()
+    if pr: new.update(piers=pr,piersMade=now)
+    f.write_text(json.dumps(new,separators=(",",":"),ensure_ascii=False),encoding="utf-8"); print("low",len(low),"plants",len(pl),"piers",pr and pr["changed"],"fails",fails)
 main()
