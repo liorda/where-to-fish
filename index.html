@@ -46,13 +46,14 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:
 <style>
 .map{grid-area:map;position:relative;height:clamp(130px,27vh,270px);overflow:hidden;background:linear-gradient(200deg,var(--w1),var(--w2));transition:height .25s}
 .map.shut{height:0}
-#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;transform-origin:0 0;will-change:transform}#map.drag{cursor:grabbing}
 #map text{paint-order:stroke;stroke:var(--halo);stroke-width:3px;stroke-linejoin:round;fill:var(--lab);font-family:Barlow,sans-serif}
 #map .rn{stroke:none}#map .area{font-style:italic;letter-spacing:.09em;opacity:.62;font-weight:500}
 .wv{animation:wv 7s linear infinite}@keyframes wv{to{transform:translate(48px,0)}}
 .pulse{transform-box:fill-box;transform-origin:center;animation:pu 2.2s ease-out infinite}@keyframes pu{from{transform:scale(.6);opacity:.9}to{transform:scale(2);opacity:0}}
 .rain{position:absolute;inset:-60px 0;pointer-events:none;opacity:0;background:repeating-linear-gradient(100deg,transparent 0 13px,#ffffff55 13px 14px);-webkit-mask:repeating-linear-gradient(0deg,#000 0 12px,transparent 12px 30px);mask:repeating-linear-gradient(0deg,#000 0 12px,transparent 12px 30px);animation:rn .5s linear infinite}@keyframes rn{to{transform:translate(-5px,30px)}}
 .glow{position:absolute;right:-60px;top:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#fff3b0cc,#ffe27a00 68%);pointer-events:none;opacity:0;transition:opacity .4s}
+#fit{position:absolute;right:8px;top:8px;height:36px;padding:0 12px;border-radius:18px;background:var(--bg);color:var(--ink);font-weight:600;font-size:14px;box-shadow:0 2px 8px #0005}#fit::after{content:"";position:absolute;inset:-5px}
 #from{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--acc);color:var(--acci);border-radius:22px;height:44px;padding:0 16px;font-weight:600;white-space:nowrap;box-shadow:0 3px 10px #0005}
 .bar{grid-area:bar;display:flex;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--bg)}
 .seg{display:flex;background:var(--soft);border-radius:10px;padding:2px;gap:2px}.seg button{height:40px;min-width:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:600;color:var(--mut)}
@@ -60,7 +61,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:
 #kinds .i{color:var(--c)}#kinds [aria-pressed=false]{opacity:.55}
 #fold{width:40px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--soft)}#fold[aria-pressed=true]{color:var(--mut)}
 </style>
-<div class="map" id="mapbox"><svg id="map" role="img" aria-label="Map of fishing spots in driving range, coloured by score"></svg><div class="glow" id="glow"></div><div class="rain" id="rain"></div><button id="from" hidden></button></div>
+<div class="map" id="mapbox"><svg id="map" role="img" aria-label="Map of fishing spots in driving range, coloured by score"></svg><div class="glow" id="glow"></div><div class="rain" id="rain"></div><button id="fit" hidden>Show all</button><button id="from" hidden></button></div>
 <div class="bar"><div class="seg" id="band" role="group" aria-label="Driving time"></div><div class="seg" id="kinds" role="group" aria-label="Type of water"></div><button id="fold" aria-label="Show or hide the map"></button></div>
 
 <style>
@@ -112,7 +113,7 @@ dl{margin:0;display:grid;gap:9px}dt{font:600 17px/1.2 "Barlow Condensed",sans-se
  #sheet{inset:0 0 0 auto;width:min(430px,54%);border-radius:0;transform:translateX(105%);box-shadow:-6px 0 30px #0006}
  #days button{grid-auto-flow:column;align-items:center;gap:8px;font-size:14px;height:46px}#days u{width:44px;margin:0}
 }
-@media(max-width:400px){.mt{gap:3px}.mt span{gap:1px;flex:none}}
+@media(max-width:400px){.mt{gap:3px;font-size:12.5px}.mt span{gap:1px;flex:none}}
 @media(max-width:385px){.top{padding-left:8px}.top h1{font-size:20px;gap:5px}.top h1 .i{width:22px;height:22px}.top button{min-width:36px}#where{padding:0 5px}.bar{gap:4px;padding:6px}.seg button{min-width:33px}#kinds button{font-size:13px;gap:2px;padding:0 1px}#kinds .i{width:16px;height:16px}#fold{width:36px}.sortbar{gap:2px;padding-left:8px}#sort{font-size:15px}#dir,#grp,#ff{width:33px}.row{gap:7px;padding-left:8px;padding-right:8px;grid-template-columns:46px minmax(0,1fr) 46px 42px}.mt{gap:3px;font-size:12px}.mt span{flex:none;gap:1px}.mt .i{width:13px;height:13px}}
 @media(max-width:430px){#kinds button{flex-direction:column;justify-content:center;gap:0;font-size:12px;line-height:1.15}#kinds .i{width:16px;height:16px}}
 @media(max-height:560px) and (max-width:799px){.map{height:0}#fold{display:none}}
@@ -263,21 +264,22 @@ function landNames(w,h,X,Y,hit,boxes){
   n=0;for(const [t,la,lo,ft] of M.peaks){if(n>=(big?9:2))break;const W=t.length*5.6+12;n+=put(X(lo)+W/2-5,Y(la),W,12,(x,y)=>`<path d="M${(X(lo)-4.5).toFixed(1)} ${(y+3.5).toFixed(1)}l4.5-8 4.5 8z" fill="var(--lab)" opacity=".75"/><text x="${(X(lo)+7).toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="11.5" opacity=".85">${t}${big?`<tspan font-size="10.5"> ${ft.toLocaleString()} ft</tspan>`:""}</text>`)}
   n=0;const used=new Set();for(const [t,la,lo] of M.areas){if(n>=(big?8:3))break;if(used.has(t))continue;const W=t.length*(big?9:7.6);const got=put(X(lo),Y(la),W,13,(x,y)=>`<text class="area" x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="${big?12.5:11}">${t}</text>`);if(got){n++;used.add(t)}}
   return o}
+let view=null,base=null; // view = {key,cx,cy,z} once the map is moved; it lasts until the town or driving time changes
 function map(L,T){
-  const v=$("map"),w=v.clientWidth,h=v.clientHeight;if(h<60)return;const k=Math.cos(T[1]*Math.PI/180),all=[[T[2],T[1]],...L.map(x=>[x.s.lon,x.s.lat])],xs=all.map(a=>a[0]*k),ys=all.map(a=>a[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),z=Math.min((w-60)/Math.max(x1-x0,.4),(h-44)/Math.max(y1-y0,.4)),cx=(x0+x1)/2,cy=(y0+y1)/2,X=o=>w/2+(o*k-cx)*z,Y=a=>h/2-(a-cy)*z;
+  const v=$("map"),w=v.clientWidth,h=v.clientHeight;if(h<60)return;const k=Math.cos(T[1]*Math.PI/180),all=[[T[2],T[1]],...L.map(x=>[x.s.lon,x.s.lat])],xs=all.map(a=>a[0]*k),ys=all.map(a=>a[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),key=S.town+S.band;base={key,cx:(x0+x1)/2,cy:(y0+y1)/2,z:Math.min((w-60)/Math.max(x1-x0,.4),(h-44)/Math.max(y1-y0,.4))};if(view&&view.key!==key)view=null;$("fit").hidden=!view;v.style.transform="";if(shown)shown={...(view||base)};const {cx,cy,z}=view||base,X=o=>w/2+(o*k-cx)*z,Y=a=>h/2-(a-cy)*z;
   inv=(px,py)=>[((px-w/2)/z+cx)/k,cy-(py-h/2)/z];
   const lp=Object.values(P.land).map(rs=>rs.map(r=>{let d="";for(let i=0;i<r.length;i+=2)d+=(i?"L":"M")+X(r[i]).toFixed(1)+" "+Y(r[i+1]).toFixed(1);return d+"Z"}).join(""));
   const boxes=[],hit=b=>boxes.some(c=>b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1]);pts=L.map(x=>({...x,x:X(x.s.lon),y:Y(x.s.lat)}));for(const p of pts){const q=(p.r.v??0)>=50?9:6;boxes.push([p.x-q,p.y-q,p.x+q,p.y+q])}const tx=X(T[2]),ty=Y(T[1]);boxes.push([tx-10,ty-10,tx+10,ty+10]);
   const label=(t,x,y,c,f,g)=>{const W=t.length*f*.5;for(const [a,b,e] of [[g,5,"start"],[-g,5,"end"],[0,-g-2,"middle"],[0,g+10,"middle"]]){const l=a>0?x+a:a<0?x+a-W:x-W/2,B=[l-2,y+b-f*.85,l+W+2,y+b+4];if(B[0]<3||B[2]>w-3||B[1]<2||B[3]>h-2||hit(B))continue;boxes.push(B);return `<text x="${x+a}" y="${y+b}" text-anchor="${e}" ${c} font-size="${f}">${esc(t)}</text>`}return ""};
-  let tl=label(S.town,tx,ty,'font-weight="600"',14,14);const rank=[...pts].filter(p=>p.r.v!=null).sort((a,b)=>b.r.v-b.m/12-a.r.v+a.m/12),seen=new Set();
+  let tl=label(S.town,tx,ty,'font-weight="600"',14,14);const seenAt=p=>p.x>-12&&p.x<w+12&&p.y>-12&&p.y<h+12,small=z>700?4000:z>350?15000:z>180?35000:60000,rank=pts.filter(p=>p.r.v!=null&&seenAt(p)).sort((a,b)=>b.r.v-b.m/12-a.r.v+a.m/12),seen=new Set();
   tl+=rank.filter(p=>p.r.v>=50).map(p=>{const n=p.s.name.split(",")[0];if(seen.has(n)||seen.size>(h>400?12:5))return "";const l=label(n,p.x,p.y,'font-weight="600"',13,12);if(l)seen.add(n);return l}).join("");
-  let c=0;tl+=P.towns.map(t=>[t,X(t[2]),Y(t[1])]).filter(t=>t[0][3]>60000&&t[1]>10&&t[1]<w-10&&t[2]>10&&t[2]<h-10&&t[0][0]!==S.town).sort((a,b)=>b[0][3]-a[0][3]).map(([t,x,y])=>{if(c>(h>400?12:4))return "";const l=label(t[0],x,y,'opacity=".72"',13,6);if(!l)return "";c++;return `<circle cx="${x}" cy="${y}" r="2.2" fill="var(--lab)" opacity=".7"/>`+l}).join("");
+  let c=0;tl+=P.towns.map(t=>[t,X(t[2]),Y(t[1])]).filter(t=>t[0][3]>small&&t[1]>10&&t[1]<w-10&&t[2]>10&&t[2]<h-10&&t[0][0]!==S.town).sort((a,b)=>b[0][3]-a[0][3]).map(([t,x,y])=>{if(c>(h>400?12:4))return "";const l=label(t[0],x,y,'opacity=".72"',13,6);if(!l)return "";c++;return `<circle cx="${x}" cy="${y}" r="2.2" fill="var(--lab)" opacity=".7"/>`+l}).join("");
   const mk=p=>{const g=p.r.v>=50,r=g?9.5:6;return `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle cy="1.5" r="${r}" fill="#000" opacity=".28"/><circle r="${r}" fill="${p.r.v==null?"var(--land2)":col(p.r.v)}" stroke="${sheet===p.s.id?"var(--ink)":"var(--bg)"}" stroke-width="${p.r.v==null?1:1.5}"/>${g?`<path d="${IC[p.s.t]}" transform="translate(-6.7 -6.7) scale(.56)" fill="none" stroke="var(--bg)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`:""}</g>`};
   tl+=landNames(w,h,X,Y,hit,boxes);v.setAttribute("viewBox",`0 0 ${w} ${h}`);
   v.innerHTML=`<defs><pattern id="pw" width="48" height="22" patternUnits="userSpaceOnUse"><path d="M0 8q12-7 24 0t24 0" fill="none" stroke="#fff" stroke-opacity=".17" stroke-width="1.5"/></pattern><linearGradient id="lg" x1="0" x2="1" y2="1"><stop stop-color="var(--land)"/><stop offset="1" stop-color="var(--land2)"/></linearGradient><clipPath id="lc"><path d="${lp.join("")}"/></clipPath></defs><g class="wv"><rect x="-48" width="${w+96}" height="${h}" fill="url(#pw)"/></g>`
    +lp.map(d=>`<path d="${d}" fill="none" stroke="var(--edge)" stroke-opacity=".16" stroke-width="14" stroke-linejoin="round"/>`).join("")+lp.map(d=>`<path d="${d}" fill="none" stroke="var(--edge)" stroke-opacity=".3" stroke-width="5"/>`).join("")+lp.map(d=>`<path d="${d}" fill="url(#lg)" stroke="var(--land2)" stroke-width="1"/>`).join("")+land(w,h,X,Y,z)
    +rank.filter(p=>p.r.v>=70).slice(0,3).map(p=>`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="11" fill="none" stroke="${col(p.r.v)}" stroke-width="2"/>`).join("")
-   +[...pts].sort((a,b)=>(a.r.v??-1)-(b.r.v??-1)).map(mk).join("")+`<circle cx="${tx}" cy="${ty}" r="8" fill="var(--acc)" stroke="var(--acci)" stroke-width="2.5"/><circle cx="${tx}" cy="${ty}" r="2.5" fill="var(--acci)"/>`+tl}
+   +pts.filter(seenAt).sort((a,b)=>(a.r.v??-1)-(b.r.v??-1)).map(mk).join("")+`<circle cx="${tx}" cy="${ty}" r="8" fill="var(--acc)" stroke="var(--acci)" stroke-width="2.5"/><circle cx="${tx}" cy="${ty}" r="2.5" fill="var(--acci)"/>`+tl}
 function setTown(n,gps){S.follow=gps?1:0;S.town=n;S.recent=[n,...S.recent.filter(x=>x!==n)].slice(0,6);save();$("from").hidden=true;if(sheet)hide();draw(1)}
 function hits(){const q=$("q").value.trim().toLowerCase();let l=[];if(/^\d{5}$/.test(q)){const i=P.zip[q];if(i!=null)l=[P.towns[i][0]]}else if(q&&!/^\d+$/.test(q)){const a=P.towns.filter(t=>t[0].toLowerCase().startsWith(q)),b=P.towns.filter(t=>!t[0].toLowerCase().startsWith(q)&&t[0].toLowerCase().includes(q));l=[...a.sort((x,y)=>y[3]-x[3]),...b].slice(0,8).map(t=>t[0])}else if(!q)l=S.recent.length?S.recent:["San Francisco","Oakland","San Jose","Sacramento","Monterey"];
   $("hits").innerHTML=l.map(n=>`<button data-t="${esc(n)}">${esc(n)}</button>`).join("");$("pm").textContent=q&&!l.length&&(q.length>4||/[a-z]/.test(q))?"No match. The app covers California and Reno, so try the nearest larger town there.":"You can also tap an empty part of the map.";return l}
@@ -297,7 +299,23 @@ on("list","[data-o]",b=>show(b.dataset.o));
 on("body","[data-o]",b=>show(b.dataset.o));on("body","[data-d]",b=>{day=+b.dataset.d;again()});on("body","[data-h]",b=>{const s=D.spots.find(x=>x.id===sheet);if(!s)return;hour={key:s.id+res(s,day).date,a:+b.dataset.h};show(sheet,1);$("body").querySelector(`th [data-h="${hour.a}"]`).focus({preventScroll:true})});on("body","[data-t]",b=>setTown(b.dataset.t));
 on("body","[data-s]",b=>{S.skin=b.dataset.s;save();skin();page.look()});on("body","[data-g]",b=>{const k=b.dataset.g;S[k]=S[k]?0:1;save();skin();draw();page.look()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet)hide()});
-$("map").onclick=e=>{if(!inv)return;const b=$("map").getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,p=pts.map(p=>[Math.hypot(p.x-x,p.y-y),p]).sort((a,b)=>a[0]-b[0])[0];if(p&&p[0]<18){$("from").hidden=true;show(p[1].s.id);return}const [lo,la]=inv(x,y),t=P.towns.reduce((a,t)=>{const d=(t[1]-la)**2+(.8*(t[2]-lo))**2;return d<a[0]?[d,t]:a},[9e9,null])[1];pend=t[0];$("from").textContent=`Start from ${t[0]}`;$("from").hidden=false};
+// Zoom and pan stay inside the map. While a finger moves, the drawing is shifted at once and redrawn a few times a second
+const touch=new Map();let grip=null,moved=0,drawn=0,later=0,tap=0;
+const redraw=()=>{clearTimeout(later);later=0;drawn=Date.now();if(D)map(order(inRange()),P.towns[ti()])};
+function go(from,sx,sy,x,y,f){ // keep the place that was under sx,sy at x,y, at f times the scale
+  const v=$("map"),w=v.clientWidth,h=v.clientHeight,z=Math.min(Math.max(base.z*8,1400),Math.max(base.z*.7,from.z*f)),px=from.cx+(sx-w/2)/from.z,py=from.cy-(sy-h/2)/from.z,lim=(a,m,r)=>Math.min(m+r,Math.max(m-r,a)),R=Math.max(w,h)/2/base.z+1;
+  view={key:base.key,cx:lim(px-(x-w/2)/z,base.cx,R),cy:lim(py+(y-h/2)/z,base.cy,R),z}}
+const shift=shown=>{const v=$("map"),w=v.clientWidth,h=v.clientHeight,s=view.z/shown.z;v.style.transform=`translate(${w/2-(w/2)*s+(shown.cx-view.cx)*view.z}px,${h/2-(h/2)*s-(shown.cy-view.cy)*view.z}px) scale(${s})`};
+let shown=null;const mid2=()=>{const a=[...touch.values()],n=a.length,x=a.reduce((t,p)=>t+p[0],0)/n,y=a.reduce((t,p)=>t+p[1],0)/n;return {x,y,d:n>1?Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]):0}},hold=()=>{grip=touch.size?{...mid2(),from:{...(view||base)}}:null};
+const at=e=>{const b=$("mapbox").getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+$("map").addEventListener("pointerdown",e=>{if(!base||e.button)return;if(!touch.size)moved=0;touch.set(e.pointerId,at(e));$("map").setPointerCapture(e.pointerId);shown=shown||{...(view||base)};hold()});
+$("map").addEventListener("pointermove",e=>{if(!touch.has(e.pointerId)||!grip)return;touch.set(e.pointerId,at(e));const m=mid2();if(!moved&&touch.size<2&&Math.hypot(m.x-grip.x,m.y-grip.y)<8)return;
+  if(!moved){moved=1;$("from").hidden=true;$("map").classList.add("drag")}go(grip.from,grip.x,grip.y,m.x,m.y,grip.d&&m.d?m.d/grip.d:1);shift(shown);if(!later)later=setTimeout(()=>{redraw();shown={...view}},Math.max(0,140-(Date.now()-drawn)))});
+const lift=e=>{if(!touch.delete(e.pointerId))return;hold();if(!touch.size){$("map").classList.remove("drag");if(moved)redraw();shown=null}};
+$("map").addEventListener("pointerup",lift);$("map").addEventListener("pointercancel",lift);
+$("map").addEventListener("wheel",e=>{if(!base)return;e.preventDefault();const [x,y]=at(e);shown=shown||{...(view||base)};go(view||base,x,y,x,y,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)));shift(shown);clearTimeout(later);later=setTimeout(()=>{redraw();shown=null},90)},{passive:false});
+$("fit").onclick=()=>{view=null;$("from").hidden=true;redraw()};
+$("map").onclick=e=>{if(!inv)return;if(moved){moved=0;return}const b=$("map").getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,p=pts.map(p=>[Math.hypot(p.x-x,p.y-y),p]).sort((a,b)=>a[0]-b[0])[0];if(p&&p[0]<18){$("from").hidden=true;show(p[1].s.id);return}if(e.timeStamp-tap<320){tap=0;$("from").hidden=true;go(view||base,x,y,x,y,2);redraw();return}tap=e.timeStamp;const [lo,la]=inv(x,y),t=P.towns.reduce((a,t)=>{const d=(t[1]-la)**2+(.8*(t[2]-lo))**2;return d<a[0]?[d,t]:a},[9e9,null])[1];pend=t[0];$("from").textContent=`Start from ${t[0]}`;$("from").hidden=false};
 $("from").onclick=()=>pend&&setTown(pend);
 let lw="",tm;const ro=new ResizeObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{const k=$("map").clientWidth+"x"+$("map").clientHeight;if(D&&k!==lw){lw=k;map(order(inRange()),P.towns[ti()])}},60)});ro.observe($("mapbox"));
 const mo=new MutationObserver(skin);mo.observe(R,{attributes:true,attributeFilter:["data-theme"]});matchMedia("(prefers-color-scheme:dark)").addEventListener("change",skin);skin();
